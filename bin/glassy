@@ -37,7 +37,7 @@
 # ==================================================================
 set -uo pipefail
 
-REPO_URL="https://github.com/femboyss/claudes-glassy"
+REPO_URL="https://github.com/34jp/claudes-glassy"
 DEST="$HOME/.local/share/claudes-glassy"
 GIT_DEST="$DEST"   # Repo-Kopie fuer --debug (auch wenn glassy als Paket kommt)
 CHANNEL_FILE="$HOME/.local/state/claudes-glassy/channel"

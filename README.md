@@ -45,11 +45,11 @@ no shadows, shorter animations.
 
 ## Install / update
 
-    bash -c "$(curl -fsSL https://raw.githubusercontent.com/femboyss/claudes-glassy/main/get.sh)"
+    bash -c "$(curl -fsSL https://raw.githubusercontent.com/34jp/claudes-glassy/main/get.sh)"
 
 Test version (branch `debug`):
 
-    bash -c "$(curl -fsSL https://raw.githubusercontent.com/femboyss/claudes-glassy/debug/get.sh)" _ debug
+    bash -c "$(curl -fsSL https://raw.githubusercontent.com/34jp/claudes-glassy/debug/get.sh)" _ debug
 
 This clones (or hard-updates) the repo to `~/.local/share/claudes-glassy` and starts the
 installer. It asks whether to back up your configs (default: yes) and whether to install
@@ -219,11 +219,11 @@ Quickshell-Shell von illogical-impulse (liegt in `config/quickshell/ii`) mit Gla
 
 ### Installieren / Aktualisieren
 
-    bash -c "$(curl -fsSL https://raw.githubusercontent.com/femboyss/claudes-glassy/main/get.sh)"
+    bash -c "$(curl -fsSL https://raw.githubusercontent.com/34jp/claudes-glassy/main/get.sh)"
 
 Test-Stand (Branch `debug`):
 
-    bash -c "$(curl -fsSL https://raw.githubusercontent.com/femboyss/claudes-glassy/debug/get.sh)" _ debug
+    bash -c "$(curl -fsSL https://raw.githubusercontent.com/34jp/claudes-glassy/debug/get.sh)" _ debug
 
 Der Installer fragt nach einem Backup (Standard: ja) und ob Pakete installiert werden sollen.
 Die Pakete kommen aus den Meta-Paketen von illogical-impulse (`deps/arch`) und werden mit `yay`

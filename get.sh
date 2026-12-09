@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # claudes-glassy - Online-Installer / Updater
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/femboyss/claudes-glassy/main/get.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/34jp/claudes-glassy/main/get.sh)"
 #   Test-Stand (Branch debug):  ... get.sh)" _ debug
 # Danach gibt es den Befehl "glassy" (glassy --update / glassy --debug / glassy --help).
 # Holt IMMER den neuesten Stand von GitHub. Lokale Aenderungen an der Repo-Kopie
@@ -9,7 +9,7 @@
 set -euo pipefail
 
 DEST="$HOME/.local/share/claudes-glassy"
-URL="https://github.com/femboyss/claudes-glassy"
+URL="https://github.com/34jp/claudes-glassy"
 BRANCH="${1:-main}"
 
 command -v git >/dev/null 2>&1 || sudo pacman -S --needed git
