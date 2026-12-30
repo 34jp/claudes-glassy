@@ -722,5 +722,21 @@
     "Wi-Fi": "WLAN",
     "Windows Update": "Windows Update",
     "You're up to date": "Du bist auf dem neuesten Stand",
-    "updates available": "Updates verfügbar"
+    "updates available": "Updates verfügbar",
+    "Storage": "Speicher",
+    "Installed RAM": "Installierter RAM",
+    "IP settings": "IP-Einstellungen",
+    "Look": "Look",
+    "Choose": "Auswählen",
+    "Current password": "Aktuelles Passwort",
+    "New password": "Neues Passwort",
+    "Confirm password": "Passwort bestätigen",
+    "Passwords don't match": "Die Passwörter stimmen nicht überein",
+    "Password changed": "Passwort geändert",
+    "Password was not changed": "Passwort wurde nicht geändert",
+    "Web browser": "Webbrowser",
+    "File manager": "Datei-Explorer",
+    "Text editor": "Texteditor",
+    "Photos": "Fotos",
+    "Video player": "Videoplayer"
 }

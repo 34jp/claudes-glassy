@@ -44,7 +44,39 @@ ApplicationWindow {
     property string updates: ""
 
     function run(cmd) { Quickshell.execDetached(["bash", "-c", cmd]); }
-    function terminal(cmd) { Quickshell.execDetached(["kitty", "--hold", "bash", "-c", cmd]); }
+    property string disk: ""
+    property string ram: ""
+    property string ipInfo: ""
+    property bool pwOpen: false
+    property string pwMessage: ""
+    property bool installing: false
+    property string updateLog: ""
+    property var defaults: ({})
+    readonly property string logFile: Quickshell.env("XDG_RUNTIME_DIR") + "/glassy-update.log"
+    readonly property var defaultKinds: [
+        { name: "Web browser", icon: "globe-shield", category: "WebBrowser", mime: "x-scheme-handler/https", mimes: "x-scheme-handler/https x-scheme-handler/http text/html" },
+        { name: "File manager", icon: "folder", category: "FileManager", mime: "inode/directory", mimes: "inode/directory" },
+        { name: "Text editor", icon: "scan-text", category: "TextEditor", mime: "text/plain", mimes: "text/plain" },
+        { name: "Photos", icon: "image", category: "Viewer", mime: "image/png", mimes: "image/png image/jpeg image/webp image/gif" },
+        { name: "Video player", icon: "play", category: "Video", mime: "video/mp4", mimes: "video/mp4 video/x-matroska video/webm" }
+    ]
+
+    function setDefault(mimes, id) {
+        setMime.command = ["bash", "-c", 'id="$1"; shift; xdg-mime default "$id" "$@"', "_", id.endsWith(".desktop") ? id : id + ".desktop", ...mimes.split(" ")];
+        setMime.running = true;
+    }
+    function changePassword() {
+        if (passwd.running) return;
+        if (!pwNew.text || pwNew.text !== pwAgain.text) { root.pwMessage = Translation.tr("Passwords don't match"); return; }
+        root.pwMessage = "";
+        passwd.running = true;
+    }
+    function installUpdates() {
+        root.installing = true;
+        root.updateLog = "";
+        // laeuft weiter, auch wenn das Fenster geschlossen wird
+        Quickshell.execDetached(["setsid", "-f", "bash", "-c", 'pkexec pacman -Syu --noconfirm --noprogressbar > "$1" 2>&1; echo "glassy-exit $?" >> "$1"', "_", root.logFile]);
+    }
 
     Component.onCompleted: {
         MaterialThemeLoader.reapplyTheme();
@@ -58,6 +90,59 @@ ApplicationWindow {
             onStreamFinished: {
                 const l = text.trim().split("\n");
                 root.host = l[0]; root.kernel = l[1] ?? "";
+            }
+        }
+    }
+    Process {
+        running: true
+        command: ["bash", "-c", "df -h --output=used,size / | tail -1 | awk '{print $1\" / \"$2}'; free -h | awk 'NR==2{print $2}'; nmcli -t -f IP4.ADDRESS,IP4.GATEWAY,IP4.DNS device show $(nmcli -t -f DEVICE,STATE device | awk -F: '$2==\"connected\"{print $1; exit}') 2>/dev/null | cut -d: -f2 | paste -sd' '"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const l = text.split("\n");
+                root.disk = l[0] ?? ""; root.ram = l[1] ?? ""; root.ipInfo = l[2] ?? "";
+            }
+        }
+    }
+    Process {
+        id: readMime
+        running: true
+        command: ["bash", "-c", 'for m in "$@"; do echo "$m $(xdg-mime query default "$m")"; done', "_", ...root.defaultKinds.map(k => k.mime)]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const d = {};
+                for (const l of text.trim().split("\n")) { const [m, id] = l.split(" "); d[m] = id ?? ""; }
+                root.defaults = d;
+            }
+        }
+    }
+    Process { id: setMime; onExited: readMime.running = true }
+    Process {
+        id: passwd
+        // setsid: ohne Terminal liest passwd von stdin, das Passwort steht nie in einer Befehlszeile
+        command: ["setsid", "-w", "env", "LC_ALL=C", "passwd"]
+        stdinEnabled: true
+        onStarted: {
+            write(pwOld.text + "\n" + pwNew.text + "\n" + pwAgain.text + "\n");
+            stdinEnabled = false;
+        }
+        onExited: code => {
+            stdinEnabled = true;
+            root.pwMessage = code === 0 ? Translation.tr("Password changed") : Translation.tr("Password was not changed");
+            if (code === 0) { pwOld.text = ""; pwNew.text = ""; pwAgain.text = ""; root.pwOpen = false; }
+        }
+    }
+    Timer {
+        running: root.installing
+        interval: 1000; repeat: true
+        onTriggered: if (!readLog.running) readLog.running = true
+    }
+    Process {
+        id: readLog
+        command: ["tail", "-n", "14", root.logFile]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.updateLog = text.trim();
+                if (/glassy-exit \d+$/.test(root.updateLog)) { root.installing = false; updateCheck.running = true; }
             }
         }
     }
@@ -160,8 +245,13 @@ ApplicationWindow {
                 }
                 Card {
                     visible: root.page === "system"
-                    icon: "settings"; title: Translation.tr("Task Manager")
-                    Btn { text: Translation.tr("Open"); onClicked: root.run(Config.options.apps.taskManager) }
+                    icon: "apps"; title: Translation.tr("Storage")
+                    subtitle: root.disk
+                }
+                Card {
+                    visible: root.page === "system"
+                    icon: "desktop"; title: Translation.tr("Installed RAM")
+                    subtitle: root.ram
                 }
 
                 // ----- Bluetooth
@@ -202,9 +292,8 @@ ApplicationWindow {
                 }
                 Card {
                     visible: root.page === "network"
-                    icon: "globe-shield"; title: Translation.tr("Advanced network settings")
-                    subtitle: "IP, DNS, VPN"
-                    Btn { text: Translation.tr("Open"); onClicked: root.run("nm-connection-editor || kitty nmtui") }
+                    icon: "globe-shield"; title: Translation.tr("IP settings")
+                    subtitle: root.ipInfo
                 }
 
                 // ----- Personalisierung
@@ -223,22 +312,49 @@ ApplicationWindow {
                 }
                 Card {
                     visible: root.page === "personalization"
-                    icon: "settings-cog-multiple"; title: Translation.tr("Advanced glassy settings")
-                    subtitle: Translation.tr("Theme, look, taskbar")
-                    Btn { text: Translation.tr("Open"); onClicked: Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")]) }
+                    icon: "desktop"; title: Translation.tr("Look")
+                    subtitle: "Linux, Windows, Mac"
+                    Btn { text: "Linux"; onClicked: root.run("glassy --platform linux && glassy --reload") }
+                    Btn { text: "Mac"; onClicked: root.run("glassy --platform mac && glassy --reload") }
                 }
 
                 // ----- Apps
-                Card {
-                    visible: root.page === "apps"
-                    icon: "apps"; title: Translation.tr("Default apps")
-                    Btn { text: Translation.tr("Open"); onClicked: root.run("XDG_CURRENT_DESKTOP=KDE kcmshell6 kcm_componentchooser") }
+                WText { visible: root.page === "apps"; text: Translation.tr("Default apps"); font.weight: Looks.font.weight.strong }
+                Repeater {
+                    model: root.page === "apps" ? root.defaultKinds : []
+                    delegate: Card {
+                        id: kind
+                        required property var modelData
+                        icon: modelData.icon; title: Translation.tr(modelData.name)
+                        Btn {
+                            id: pickBtn
+                            readonly property var entry: DesktopEntries.applications.values.find(e => e.id + ".desktop" === root.defaults[kind.modelData.mime] || e.id === root.defaults[kind.modelData.mime])
+                            text: entry?.name ?? Translation.tr("Choose")
+                            onClicked: menu.popup(pickBtn, 0, pickBtn.height)
+                            WMenu {
+                                id: menu
+                                Repeater {
+                                    model: DesktopEntries.applications.values.filter(e => e.categories.includes(kind.modelData.category))
+                                    delegate: WMenuItem {
+                                        required property var modelData
+                                        text: modelData.name
+                                        onTriggered: root.setDefault(kind.modelData.mimes, modelData.id)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-                Card {
-                    visible: root.page === "apps"
-                    icon: "store-microsoft"; title: Translation.tr("Installed apps")
-                    subtitle: Translation.tr("List of installed packages")
-                    Btn { text: Translation.tr("Show"); onClicked: root.terminal("pacman -Qe | less") }
+                WText { visible: root.page === "apps"; Layout.topMargin: 16; text: Translation.tr("Installed apps"); font.weight: Looks.font.weight.strong }
+                Repeater {
+                    model: root.page === "apps" ? [...DesktopEntries.applications.values].sort((a, b) => a.name.localeCompare(b.name)) : []
+                    delegate: Card {
+                        required property var modelData
+                        appIcon: modelData.icon
+                        title: modelData.name
+                        subtitle: modelData.genericName ?? ""
+                        Btn { text: Translation.tr("Open"); onClicked: modelData.execute() }
+                    }
                 }
 
                 // ----- Konten
@@ -261,8 +377,17 @@ ApplicationWindow {
                 Card {
                     visible: root.page === "accounts"
                     icon: "lock-closed"; title: Translation.tr("Password")
-                    subtitle: Translation.tr("Opens a terminal, you type it there")
-                    Btn { text: Translation.tr("Change"); onClicked: root.terminal("passwd") }
+                    subtitle: root.pwMessage
+                    Btn { text: Translation.tr("Change"); onClicked: { root.pwOpen = !root.pwOpen; root.pwMessage = ""; } }
+                }
+                ColumnLayout {
+                    visible: root.page === "accounts" && root.pwOpen
+                    Layout.leftMargin: 54
+                    spacing: 6
+                    PwField { id: pwOld; placeholderText: Translation.tr("Current password") }
+                    PwField { id: pwNew; placeholderText: Translation.tr("New password") }
+                    PwField { id: pwAgain; placeholderText: Translation.tr("Confirm password"); onAccepted: root.changePassword() }
+                    Btn { text: Translation.tr("Save"); enabled: !passwd.running; onClicked: root.changePassword() }
                 }
                 Card {
                     visible: root.page === "accounts"
@@ -284,7 +409,15 @@ ApplicationWindow {
                     title: updateCheck.running ? Translation.tr("Checking for updates...")
                         : (root.updates === "" ? Translation.tr("Updates") : (root.updates === "0" ? Translation.tr("You're up to date") : root.updates + " " + Translation.tr("updates available")))
                     Btn { text: Translation.tr("Check for updates"); onClicked: updateCheck.running = true }
-                    Btn { text: Translation.tr("Install"); onClicked: root.terminal("sudo pacman -Syu") }
+                    Btn { text: Translation.tr("Install"); enabled: !root.installing; onClicked: root.installUpdates() }
+                }
+                WText {
+                    visible: root.page === "update" && root.updateLog.length > 0
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
+                    wrapMode: Text.WrapAnywhere
+                    color: Looks.colors.fg1
+                    text: root.updateLog
                 }
                 Item { implicitHeight: 20 }
             }
@@ -292,6 +425,8 @@ ApplicationWindow {
     }
 
     }
+
+    component PwField: WTextField { implicitWidth: 280; echoMode: TextInput.Password }
 
     component Btn: WBorderedButton { implicitHeight: 32; horizontalPadding: 16 }
 
@@ -320,6 +455,7 @@ ApplicationWindow {
         property string icon: ""
         property string title: ""
         property string subtitle: ""
+        property string appIcon: ""
         default property alias controls: slot.data
         Layout.fillWidth: true
         implicitHeight: 68
@@ -330,7 +466,8 @@ ApplicationWindow {
         RowLayout {
             anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
             spacing: 16
-            FluentIcon { icon: card.icon; implicitSize: 20 }
+            FluentIcon { visible: card.appIcon.length === 0; icon: card.icon; implicitSize: 20 }
+            WAppIcon { visible: card.appIcon.length > 0; iconName: card.appIcon; implicitSize: 28; tryCustomIcon: false }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0

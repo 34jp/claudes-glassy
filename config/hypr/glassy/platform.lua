@@ -96,6 +96,15 @@ local MAX = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", a
 local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
 
 local BARS = load_hyprbars()   -- genau einmal pro Durchlauf aufrufen
+if BARS then
+    -- Apps, die eigene Fensterknoepfe zeichnen (und Spiele), bekommen keine zweite Leiste
+    try("no_bar", function()
+        for _, class in ipairs({ "firefox.*", "org\\.mozilla\\..*", "steam", "steam_app_.*", "discord", "vesktop", "equibop",
+                                 "com\\.anthropic\\.Claude" }) do
+            hl.window_rule({ match = { class = "^(" .. class .. ")$" }, ["hyprbars:no_bar"] = true })
+        end
+    end)
+end
 if BARS and PLATFORM == "windows" then
     try("hyprbars", function()
         hl.config({ plugin = { hyprbars = {

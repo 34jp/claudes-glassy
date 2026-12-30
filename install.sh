@@ -390,6 +390,12 @@ do_install() {
     fi
 
     install_cli
+    # Windows-/Mac-Look: Titelleisten-Knoepfe gehoeren dazu
+    case "$(jq -r '.glassy.platform // "linux"' "$CFG/illogical-impulse/config.json" 2>/dev/null)" in
+        windows|mac) c_info "Titelleisten (hyprbars) ..."
+                     bash "$CFG/quickshell/ii/scripts/build_hyprbars.sh" && c_ok "Titelleisten fertig" \
+                         || c_warn "Titelleisten konnten nicht gebaut werden (glassy --plugins)" ;;
+    esac
 
     # Theme-Farben erzeugen (Shell, GTK, Terminal, Rahmen, hyprlock, fuzzel)
     python3 "$THEME_PY" apply --no-reload >/dev/null 2>&1 \

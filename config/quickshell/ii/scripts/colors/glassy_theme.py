@@ -916,6 +916,12 @@ def _ensure_windows_fonts():
                      start_new_session=True)
 
 
+def _ensure_windows_icons():
+    """Win11-Icons (GPL-3.0, fester Stand) holen und aktivieren, im Hintergrund. Fremde Skripte werden nicht ausgefuehrt."""
+    helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "windows_icons.sh")
+    subprocess.Popen(["bash", helper], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def _set_cursor(theme, size):
     _gs("org.gnome.desktop.interface.cursor-theme", theme)
     _gs("org.gnome.desktop.interface.cursor-size", str(size))
@@ -990,6 +996,10 @@ def look_extras(cfg):
         if b.get("font"):
             _gs("org.gnome.desktop.interface.font-name", b["font"])
         os.remove(LOOK_STATE)
+
+    # erst nach dem Sichern oben, damit beim Verlassen die alten Symbole zurueckkommen
+    if platform == "windows":
+        _ensure_windows_icons()
 
 
 def sync(reload_hypr=True):
