@@ -18,6 +18,7 @@ BarButton {
     implicitWidth: height - topInset - bottomInset + leftInset + rightInset
 
     property real pressedScale: 5/6
+    property real iconShift: 0
 
     onDownChanged: {
         scaleAnim.duration = root.down ? 150 : 200
@@ -69,6 +70,7 @@ BarButton {
         WAppIcon {
             id: iconWidget
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: root.iconShift
             iconName: root.iconName
             separateLightDark: root.separateLightDark
         }

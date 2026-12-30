@@ -179,7 +179,7 @@ WPanelPageColumn {
                             }
                             WText {
                                 Layout.fillWidth: true
-                                text: row.modelData.entry?.name ?? ""
+                                text: Looks.appName(row.modelData.entry)
                                 elide: Text.ElideRight
                             }
                         }

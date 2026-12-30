@@ -36,7 +36,7 @@ WButton {
             Layout.fillWidth: true
             Layout.leftMargin: 8
             Layout.rightMargin: 8
-            text: root.desktopEntry.name
+            text: Looks.appName(root.desktopEntry)
             wrapMode: Text.Wrap
             elide: Text.ElideRight
             maximumLineCount: 2
@@ -45,7 +45,7 @@ WButton {
         }
     }
     WToolTip {
-        text: root.desktopEntry.name
+        text: Looks.appName(root.desktopEntry)
     }
 
     altAction: () => {

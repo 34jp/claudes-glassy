@@ -15,7 +15,7 @@ Item {
 
     required property Item contentItem
     property real visualMargin: 12
-    property int closeAnimDuration: 150
+    property int closeAnimDuration: 167
     property bool revealFromSides: false
     property bool revealFromLeft: true
 
@@ -85,7 +85,7 @@ Item {
     component OpenAnim: PropertyAnimation {
         target: panelContent
         to: root.visualMargin
-        duration: 200
+        duration: 250
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Looks.transition.easing.bezierCurve.easeIn
     }

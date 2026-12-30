@@ -3,6 +3,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 
@@ -174,6 +175,20 @@ Singleton {
         }
     }
 
+    // Bekannte Programme heissen im Windows-Look wie ihr Windows-Gegenstueck (nur die Anzeige)
+    readonly property var windowsNames: ({
+        "org.kde.dolphin": "File Explorer", "org.gnome.nautilus": "File Explorer", "thunar": "File Explorer",
+        "kitty": "Terminal", "foot": "Terminal", "org.kde.konsole": "Terminal",
+        "org.kde.spectacle": "Snipping Tool", "org.kde.plasma-systemmonitor": "Task Manager",
+        "org.kde.kate": "Notepad", "org.kde.kwrite": "Notepad", "org.xfce.mousepad": "Notepad",
+        "org.kde.kcalc": "Calculator", "org.gnome.calculator": "Calculator", "systemsettings": "Control Panel"
+    })
+    function appName(entry) {
+        if (!entry) return "";
+        const name = root.windowsNames[String(entry.id ?? "").replace(/\.desktop$/, "").toLowerCase()];
+        return name ? Translation.tr(name) : entry.name;
+    }
+
     transition: QtObject {
         id: transition
 
@@ -181,15 +196,15 @@ Singleton {
 
         property QtObject easing: QtObject {
             property QtObject bezierCurve: QtObject {
-                readonly property list<real> easeInOut: [0.42,0.00,0.58,1.00,1,1]
-                readonly property list<real> easeIn: [0,1,1,1,1,1]
+                readonly property list<real> easeInOut: [0.55,0.55,0,1,1,1]
+                readonly property list<real> easeIn: [0,0,0,1,1,1]
                 readonly property list<real> easeOut: [1,0,1,1,1,1]
             }
         }
 
         property Component color: Component {
             ColorAnimation {
-                duration: 80
+                duration: 83
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeIn
             }
@@ -197,7 +212,7 @@ Singleton {
 
         property Component opacity: Component {
             NumberAnimation {
-                duration: 120
+                duration: 83
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeIn
             }
@@ -205,7 +220,7 @@ Singleton {
 
         property Component resize: Component { // TODO: better curve needed
             NumberAnimation {
-                duration: 200
+                duration: 250
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeIn
             }
@@ -221,7 +236,7 @@ Singleton {
 
         property Component exit: Component {
             NumberAnimation {
-                duration: 250
+                duration: 167
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeOut
             }

@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma AppId glassy-settings
 //@ pragma Env QS_NO_RELOAD_POPUP=1
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 
@@ -217,6 +218,14 @@ ApplicationWindow {
             contentWidth: availableWidth
             clip: true
             ColumnLayout {
+                id: pageColumn
+                // Seitenwechsel wie in Windows: neue Seite gleitet von unten herein
+                Connections { target: root; function onPageChanged() { scroll.contentItem.contentY = 0; pageIn.restart(); } }
+                ParallelAnimation {
+                    id: pageIn
+                    NumberAnimation { target: pageColumn; property: "y"; from: 60; to: 0; duration: 333; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.easeIn }
+                    NumberAnimation { target: pageColumn; property: "opacity"; from: 0; to: 1; duration: 83 }
+                }
                 x: 24
                 width: scroll.availableWidth - 48
                 spacing: 4

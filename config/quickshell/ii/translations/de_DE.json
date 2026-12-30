@@ -738,5 +738,10 @@
     "File manager": "Datei-Explorer",
     "Text editor": "Texteditor",
     "Photos": "Fotos",
-    "Video player": "Videoplayer"
+    "Video player": "Videoplayer",
+    "File Explorer": "Datei-Explorer",
+    "Snipping Tool": "Snipping Tool",
+    "Notepad": "Editor",
+    "Calculator": "Rechner",
+    "Control Panel": "Systemsteuerung"
 }

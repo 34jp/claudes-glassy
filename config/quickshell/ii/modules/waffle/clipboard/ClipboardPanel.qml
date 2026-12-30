@@ -83,14 +83,14 @@ Item {
     Component.onCompleted: openAnim.start()
     ParallelAnimation {
         id: openAnim
-        NumberAnimation { target: root; property: "lift"; to: 0; duration: 220; easing.type: Easing.OutCubic }
-        NumberAnimation { target: root; property: "opacity"; to: 1; duration: 150 }
+        NumberAnimation { target: root; property: "lift"; to: 0; duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.easeIn }
+        NumberAnimation { target: root; property: "opacity"; to: 1; duration: 83 }
     }
     SequentialAnimation {
         id: closeAnim
         ParallelAnimation {
-            NumberAnimation { target: root; property: "lift"; to: 20; duration: 140; easing.type: Easing.InCubic }
-            NumberAnimation { target: root; property: "opacity"; to: 0; duration: 140 }
+            NumberAnimation { target: root; property: "lift"; to: 20; duration: 167; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.easeOut }
+            NumberAnimation { target: root; property: "opacity"; to: 0; duration: 167 }
         }
         ScriptAction { script: root.closed() }
     }
@@ -118,7 +118,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 4
                     TabBtn { tab: "emoji"; fluent: "emoji"; tip: Translation.tr("Emoji") }
-                    TabBtn { tab: "symbols"; symbol: "special_character"; tip: Translation.tr("Symbols") }
+                    TabBtn { tab: "symbols"; fluent: "omega"; tip: Translation.tr("Symbols") }
                     TabBtn { tab: "clipboard"; fluent: "clipboard"; tip: Translation.tr("Clipboard history") }
                     Item { Layout.fillWidth: true }
                     TabBtn { fluent: "dismiss"; tip: Translation.tr("Close"); onClicked: root.close() }

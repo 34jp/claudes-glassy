@@ -23,10 +23,10 @@ Item {
     Keys.onPressed: event => { if (event.key === Qt.Key_Escape) root.close(); }
 
     Component.onCompleted: openAnim.start()
-    NumberAnimation { id: openAnim; target: root; property: "slide"; to: 12; duration: 260; easing.type: Easing.OutCubic }
+    NumberAnimation { id: openAnim; target: root; property: "slide"; to: 12; duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.easeIn }
     SequentialAnimation {
         id: closeAnim
-        NumberAnimation { target: root; property: "slide"; to: -root.implicitWidth; duration: 180; easing.type: Easing.InCubic }
+        NumberAnimation { target: root; property: "slide"; to: -root.implicitWidth; duration: 167; easing.type: Easing.BezierSpline; easing.bezierCurve: Looks.transition.easing.bezierCurve.easeOut }
         ScriptAction { script: root.closed() }
     }
 
@@ -81,11 +81,7 @@ Item {
                                 spacing: 4
                                 RowLayout {
                                     spacing: 12
-                                    MaterialSymbol {
-                                        text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
-                                        iconSize: 52
-                                        color: Looks.colors.fg
-                                    }
+                                    WWeatherIcon { implicitSize: 56 }
                                     WText {
                                         text: Weather.data.temp || "--"
                                         font.pixelSize: 40
@@ -214,6 +210,7 @@ Item {
         default property alias cardData: cardBody.data
         Layout.fillWidth: true
         Layout.preferredWidth: 1
+        Layout.alignment: Qt.AlignTop
         implicitHeight: cardCol.implicitHeight + 28
         radius: Looks.radius.large
         color: Looks.colors.bg1

@@ -299,7 +299,7 @@ Rectangle {
         }
 
         WToolTip {
-            text: smallGridAppButton.desktopEntry.name
+            text: Looks.appName(smallGridAppButton.desktopEntry)
         }
 
         altAction: () => {

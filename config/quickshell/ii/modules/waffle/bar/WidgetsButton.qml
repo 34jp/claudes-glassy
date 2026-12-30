@@ -58,12 +58,10 @@ AppButton {
             }
             spacing: 6
 
-            MaterialSymbol {
+            WWeatherIcon {
                 id: iconWidget
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.weatherSymbol
-                iconSize: 26
-                color: root.weatherSymbol === "clear_day" ? "#FFC83D" : Looks.colors.fg
+                implicitSize: 28
 
                 Behavior on scale {
                     NumberAnimation {

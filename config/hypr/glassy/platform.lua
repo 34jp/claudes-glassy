@@ -55,6 +55,7 @@ end
 -------------------------------------------------
 try("look", function()
     if PLATFORM == "windows" then
+        hl.config({ cursor = { no_warps = true } })   -- Windows laesst den Mauszeiger beim Fensterwechsel in Ruhe
         hl.config({ general = {
             gaps_in = 0, gaps_out = 0, border_size = 1,
             col = { active_border = "rgba(ffffff38)", inactive_border = "rgba(ffffff14)" },
@@ -91,11 +92,13 @@ try("float", function() hl.window_rule({ match = { class = ".*" }, float = true 
 -------------------------------------------------
 -- Titelleiste: Titel links, Minimieren / Maximieren / Schliessen rechts
 -------------------------------------------------
-local MIN = [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })']]
+local MIN = [[hyprctl eval 'glassy_minimize()']]
 local MAX = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
 
 local BARS = load_hyprbars()   -- genau einmal pro Durchlauf aufrufen
+-- Beim allerersten Durchlauf ist das Plugin noch nicht aktiv; Hyprland laedt die Config danach neu
+BARS = BARS and hl.plugin.hyprbars ~= nil
 if BARS then
     -- Apps, die eigene Fensterknoepfe zeichnen (und Spiele), bekommen keine zweite Leiste
     try("no_bar", function()
@@ -117,8 +120,8 @@ if BARS and PLATFORM == "windows" then
             bar_text_font = "Noto Sans",
             bar_text_align = "left",
             bar_buttons_alignment = "right",
-            bar_padding = 14,
-            bar_button_padding = 20,
+            bar_padding = 16,
+            bar_button_padding = 32,   -- Knopf + Abstand = 46 px wie in Windows 11
             bar_part_of_window = true,
             bar_precedence_over_border = true,
             icon_on_hover = false,
@@ -165,13 +168,36 @@ end
 -------------------------------------------------
 -- Minimieren / Wiederherstellen
 -------------------------------------------------
-local function to_minimized()
-    hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false }))
+-- Wie Windows: Fenster gleitet Richtung Taskleiste und blendet dabei aus, beim Zurueckholen umgekehrt
+GLASSY_MIN = GLASSY_MIN or {}   -- Fenster-Adresse -> Position vor dem Minimieren
+
+function glassy_minimize(addr)
+    local w = addr and hl.get_window("address:" .. addr) or hl.get_active_window()
+    if not w or not w.workspace or tostring(w.workspace.name or ""):find("minimized") then return end
+    local m = hl.get_active_monitor()
+    if m and w.floating and (w.fullscreen or 0) == 0 then
+        GLASSY_MIN[w.address] = { x = w.at.x, y = w.at.y }
+        local cx = m.position.x + m.size.width / (m.scale or 1) / 2
+        local cy = m.position.y + m.size.height / (m.scale or 1)
+        hl.dispatch(hl.dsp.window.move({ window = w,
+            x = math.floor(w.at.x + (cx - w.at.x - w.size.x / 2) * 0.35),
+            y = math.floor(w.at.y + (cy - w.at.y - w.size.y / 2) * 0.35) }))
+    end
+    hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
 end
+
+function glassy_unminimize(w, ws, follow)
+    hl.dispatch(hl.dsp.window.move({ workspace = ws, follow = follow, window = w }))
+    local p = GLASSY_MIN[w.address]
+    GLASSY_MIN[w.address] = nil
+    if p then hl.dispatch(hl.dsp.window.move({ window = w, x = p.x, y = p.y })) end
+end
+
+local function to_minimized() glassy_minimize() end
 
 try("events", function()
     -- App will sich selbst minimieren (z. B. eigener Knopf in Firefox)
-    table.insert(GLASSY_PLATFORM_SUBS, hl.on("window.minimize", function(w) to_minimized() end))
+    table.insert(GLASSY_PLATFORM_SUBS, hl.on("window.minimize", function(w) glassy_minimize(w and w.address) end))
     -- Klick in der Taskleiste auf ein minimiertes Fenster: zurueck auf den aktuellen Workspace
     table.insert(GLASSY_PLATFORM_SUBS, hl.on("window.active", function(w)
         if not w or not w.workspace then return end
@@ -179,7 +205,7 @@ try("events", function()
         local m = hl.get_active_monitor()
         local ws = m and m.active_workspace
         if not ws then return end
-        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = true }))
+        glassy_unminimize(w, ws.id, true)
     end))
 end)
 
@@ -267,7 +293,7 @@ function glassy_minimize_all()
     GLASSY_DESKTOP_HIDDEN = { workspace = ws.id, list = {} }
     for _, w in ipairs(wins) do
         table.insert(GLASSY_DESKTOP_HIDDEN.list, w.address)
-        hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
+        glassy_minimize(w.address)
     end
 end
 
@@ -276,7 +302,7 @@ function glassy_restore_all()
     if not h or not h.list then return end
     for _, addr in ipairs(h.list) do
         local w = hl.get_window("address:" .. addr)
-        if w then hl.dispatch(hl.dsp.window.move({ workspace = h.workspace, follow = false, window = w })) end
+        if w then glassy_unminimize(w, h.workspace, false) end
     end
     GLASSY_DESKTOP_HIDDEN = {}
 end
