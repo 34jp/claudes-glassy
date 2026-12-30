@@ -117,9 +117,9 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 4
-                    TabBtn { tab: "emoji"; symbol: "mood"; tip: Translation.tr("Emoji") }
+                    TabBtn { tab: "emoji"; fluent: "emoji"; tip: Translation.tr("Emoji") }
                     TabBtn { tab: "symbols"; symbol: "special_character"; tip: Translation.tr("Symbols") }
-                    TabBtn { tab: "clipboard"; symbol: "content_paste"; tip: Translation.tr("Clipboard history") }
+                    TabBtn { tab: "clipboard"; fluent: "clipboard"; tip: Translation.tr("Clipboard history") }
                     Item { Layout.fillWidth: true }
                     TabBtn { fluent: "dismiss"; tip: Translation.tr("Close"); onClicked: root.close() }
                 }

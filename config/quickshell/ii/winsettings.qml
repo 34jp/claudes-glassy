@@ -340,22 +340,4 @@ ApplicationWindow {
             RowLayout { id: slot; spacing: 8 }
         }
     }
-
-    // Nur zum Testen ohne sichtbares Fenster: WINSET_SHOT=/ordner
-    Timer {
-        property int i: 0
-        running: !!Quickshell.env("WINSET_SHOT")
-        interval: 1500; repeat: true
-        onTriggered: {
-            const list = ["system", "accounts", "network"];
-            const name = list[i];
-            console.log("shot", name, root.contentItem.width, root.contentItem.height);
-            const ok = shotRoot.grabToImage(r => {
-                r.saveToFile(Quickshell.env("WINSET_SHOT") + "/" + name + ".png");
-                i++;
-                if (i >= list.length) Qt.quit(); else root.page = list[i];
-            });
-            console.log("grab", ok);
-        }
-    }
 }
