@@ -289,7 +289,21 @@ print(json.dumps(out[:12]))
         }
         contentItem: RowLayout {
             spacing: 12
+            // Bilder wie bei Windows als Vorschau zeigen
+            Image {
+                id: thumb
+                readonly property bool isImage: /\.(png|jpe?g|webp|gif)$/i.test(rb.file?.name ?? "")
+                Layout.leftMargin: 10
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
+                visible: isImage && status === Image.Ready
+                source: isImage ? "file://" + encodeURI(rb.file.path).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
+                sourceSize: Qt.size(56, 56)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
             WAppIcon {
+                visible: !thumb.visible
                 Layout.leftMargin: 10
                 iconName: {
                     const ext = (rb.file?.name ?? "").split(".").pop().toLowerCase();

@@ -161,7 +161,7 @@ try("shell", function()
     bind("CTRL + " .. M .. " + SHIFT + D", global("toggleLightDark"), { description = "Shell: Hell/Dunkel (nur Material You)" })
     bind(M .. " + SHIFT + R", sh(HOME .. "/.local/bin/glassy --reload"), { description = "Shell: Neu starten (wenn was haengt)" })
     bind("CTRL + " .. M .. " + R", sh("killall ydotool qs quickshell; " .. qs .. " &"))
-    bind(M .. " + I", sh("XDG_CURRENT_DESKTOP=gnome qs -p " .. HOME .. "/.config/quickshell/$qsConfig/settings.qml"),
+    bind(M .. " + I", sh("XDG_CURRENT_DESKTOP=gnome qs -p " .. HOME .. "/.config/quickshell/$qsConfig/" .. ((GLASSY_GEN or {}).platform == "windows" and "winsettings.qml" or "settings.qml")),
         { description = "Shell: Einstellungen (Glassy, Leiste, Theme ...)" })
 end)
 

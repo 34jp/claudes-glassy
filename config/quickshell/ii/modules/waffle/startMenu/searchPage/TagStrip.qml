@@ -73,7 +73,7 @@ RowLayout {
                 icon.name: "people-settings"
                 text: Translation.tr("Manage accounts")
                 onTriggered: {
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.manageUser])
+                    Quickshell.execDetached(["env", "WINSET_PAGE=accounts", "qs", "-p", Quickshell.shellPath("winsettings.qml")])
                     GlobalStates.searchOpen = false;
                 }
             }
