@@ -689,5 +689,7 @@
     "Widgets": "Widgets",
     "Shut down": "Herunterfahren",
     "Restart": "Neu starten",
-    "Search for apps": "Nach Apps suchen"
+    "Search for apps": "Nach Apps suchen",
+    "Pin": "Anheften",
+    "Unpin": "Lösen"
 }

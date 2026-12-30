@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs
 import qs.services
 import qs.modules.common
@@ -20,6 +21,44 @@ Item {
     opacity: 0
 
     function close() { closeAnim.start(); }
+
+    // Angeheftete Eintraege (wie bei Windows: bleiben bei "Alle loeschen" erhalten).
+    // Gemerkt wird der Inhalt ohne die cliphist-Nummer, die aendert sich beim erneuten Kopieren.
+    property var pins: []
+    function pinKey(entry) { return entry.replace(/^\d+\t/, ""); }
+    function isPinned(entry) { return root.pins.indexOf(root.pinKey(entry)) >= 0; }
+    function savePins(list) {
+        root.pins = list;
+        pinFile.setText(JSON.stringify(list));
+    }
+    function togglePin(entry) {
+        const key = root.pinKey(entry);
+        root.savePins(root.isPinned(entry) ? root.pins.filter(k => k !== key) : root.pins.concat([key]));
+    }
+    function removeEntry(entry) {
+        if (root.isPinned(entry)) root.togglePin(entry);
+        Cliphist.deleteEntry(entry);
+    }
+    function clearUnpinned() {
+        const rest = Cliphist.entries.filter(e => !root.isPinned(e));
+        if (rest.length === Cliphist.entries.length) { Cliphist.wipe(); return; }
+        if (!rest.length) return;
+        clearProc.command = ["bash", "-c", 'printf "%s\\n" "$@" | cliphist delete', "_"].concat(rest);
+        clearProc.running = true;
+    }
+    Process {
+        id: clearProc
+        onExited: Cliphist.refresh()
+    }
+    FileView {
+        id: pinFile
+        path: Quickshell.env("HOME") + "/.local/state/claudes-glassy/clipboard-pins.json"
+        blockLoading: true
+        printErrors: false
+        onLoaded: {
+            try { root.pins = JSON.parse(pinFile.text()); } catch (e) { root.pins = []; }
+        }
+    }
 
     // Etwas in die zuletzt aktive App einfuegen (wie bei Windows: auswaehlen = einfuegen)
     // Nicht mit wtype tippen: Electron/Chromium-Apps (Discord, Claude ...) machen daraus
@@ -82,7 +121,7 @@ Item {
                     TabBtn { tab: "symbols"; symbol: "special_character"; tip: Translation.tr("Symbols") }
                     TabBtn { tab: "clipboard"; symbol: "content_paste"; tip: Translation.tr("Clipboard history") }
                     Item { Layout.fillWidth: true }
-                    TabBtn { symbol: "close"; tip: Translation.tr("Close"); onClicked: root.close() }
+                    TabBtn { fluent: "dismiss"; tip: Translation.tr("Close"); onClicked: root.close() }
                 }
 
                 // ---------------------------------------------------- Suchfeld (Emoji/Symbole)
@@ -128,7 +167,7 @@ Item {
                         Item { Layout.fillWidth: true }
                         WTextButton {
                             text: Translation.tr("Clear all")
-                            onClicked: Cliphist.wipe()
+                            onClicked: root.clearUnpinned()
                         }
                     }
                     ListView {
@@ -137,7 +176,7 @@ Item {
                         Layout.fillHeight: true
                         clip: true
                         spacing: 6
-                        model: Cliphist.entries.slice(0, 60)
+                        model: Cliphist.entries.filter((e, i) => i < 60 || root.isPinned(e))
                         keyNavigationEnabled: true
                         focus: GlobalStates.clipboardTab === "clipboard"
                         Keys.onReturnPressed: if (currentIndex >= 0) root.pasteEntry(model[currentIndex])
@@ -148,7 +187,7 @@ Item {
                             required property int index
                             readonly property bool isImage: Cliphist.entryIsImage(modelData)
                             width: list.width - 8
-                            implicitHeight: Math.max(52, (isImage ? img.implicitHeight : txt.implicitHeight) + 24)
+                            implicitHeight: Math.max(76, (isImage ? img.implicitHeight : txt.implicitHeight) + 24)
                             radius: Looks.radius.large
                             color: area.containsMouse || list.currentIndex === index ? Looks.colors.bg2Hover : Looks.colors.bg1
                             border.width: list.currentIndex === index ? 2 : 1
@@ -156,7 +195,7 @@ Item {
                             WText {
                                 id: txt
                                 visible: !item.isImage
-                                anchors { left: parent.left; right: delBtn.left; top: parent.top; margins: 12 }
+                                anchors { left: parent.left; right: menuBtn.left; top: parent.top; margins: 12 }
                                 // Discord kopiert Emojis mit einem Platzhalter (U+FFFC = "OBJ"-Kaestchen) -> ausblenden
                                 text: (StringUtils.cleanCliphistEntry ? StringUtils.cleanCliphistEntry(item.modelData) : item.modelData.replace(/^\d+\t/, "")).replace(/\uFFFC/g, "")
                                 wrapMode: Text.Wrap
@@ -181,11 +220,36 @@ Item {
                                 onClicked: root.pasteEntry(item.modelData)
                             }
                             TabBtn {
-                                id: delBtn
-                                anchors { right: parent.right; top: parent.top; margins: 6 }
-                                symbol: "delete"
-                                tip: Translation.tr("Delete")
-                                onClicked: Cliphist.deleteEntry(item.modelData)
+                                id: menuBtn
+                                anchors { right: parent.right; top: parent.top; margins: 4 }
+                                fluent: "more-horizontal"
+                                onClicked: cardMenu.open()
+                                WMenu {
+                                    id: cardMenu
+                                    downDirection: true
+                                    x: menuBtn.width - cardMenu.implicitWidth
+                                    y: menuBtn.height
+                                    Action {
+                                        icon.name: "dismiss"
+                                        text: Translation.tr("Delete")
+                                        onTriggered: root.removeEntry(item.modelData)
+                                    }
+                                    Action {
+                                        icon.name: root.isPinned(item.modelData) ? "pin-off" : "pin"
+                                        text: root.isPinned(item.modelData) ? Translation.tr("Unpin") : Translation.tr("Pin")
+                                        onTriggered: root.togglePin(item.modelData)
+                                    }
+                                    Action {
+                                        text: Translation.tr("Clear all")
+                                        onTriggered: root.clearUnpinned()
+                                    }
+                                }
+                            }
+                            TabBtn {
+                                anchors { right: parent.right; bottom: parent.bottom; margins: 4 }
+                                fluent: root.isPinned(item.modelData) ? "pin-off" : "pin"
+                                tip: root.isPinned(item.modelData) ? Translation.tr("Unpin") : Translation.tr("Pin")
+                                onClicked: root.togglePin(item.modelData)
                             }
                         }
                         WText {
@@ -245,14 +309,22 @@ Item {
         id: tb
         property string tab: ""
         property string symbol: ""
+        property string fluent: ""
         property string tip: ""
         signal clicked
         readonly property bool active: tab.length > 0 && GlobalStates.clipboardTab === tab
         implicitWidth: 36; implicitHeight: 32
         radius: 4
         color: active ? Looks.colors.bg2Active : (tbArea.containsMouse ? Looks.colors.bg2Hover : "transparent")
+        FluentIcon {
+            anchors.centerIn: parent
+            visible: tb.fluent.length > 0
+            icon: tb.fluent
+            implicitSize: 16
+        }
         MaterialSymbol {
             anchors.centerIn: parent
+            visible: tb.fluent.length === 0
             text: tb.symbol
             iconSize: 18
             color: Looks.colors.fg
@@ -272,6 +344,6 @@ Item {
                 tb.clicked();
             }
         }
-        WToolTip { text: tb.tip; extraVisibleCondition: tbArea.containsMouse }
+        WToolTip { text: tb.tip; extraVisibleCondition: tbArea.containsMouse && tb.tip.length > 0 }
     }
 }
