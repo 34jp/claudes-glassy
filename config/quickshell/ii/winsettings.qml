@@ -35,7 +35,8 @@ ApplicationWindow {
         { id: "accounts", name: "Accounts", icon: "person" },
         { id: "time", name: "Time & language", icon: "clock" },
         { id: "update", name: "Windows Update", icon: "arrow-sync" },
-        { id: "taskbar", name: "Taskbar", icon: "desktop", parentPage: "personalization" }
+        { id: "taskbar", name: "Taskbar", icon: "desktop", parentPage: "personalization" },
+        { id: "display", name: "Display", icon: "desktop", parentPage: "system" }
     ]
     property string page: Quickshell.env("WINSET_PAGE") || "system"
     readonly property var current: pages.find(p => p.id === page) ?? pages[0]
@@ -47,6 +48,7 @@ ApplicationWindow {
 
     function run(cmd) { Quickshell.execDetached(["bash", "-c", cmd]); }
     property string disk: ""
+    property var monitors: []
     property string ram: ""
     property string ipInfo: ""
     property bool pwOpen: false
@@ -146,6 +148,13 @@ ApplicationWindow {
                 root.updateLog = text.trim();
                 if (/glassy-exit \d+$/.test(root.updateLog)) { root.installing = false; updateCheck.running = true; }
             }
+        }
+    }
+    Process {
+        running: root.page === "display"
+        command: ["hyprctl", "-j", "monitors"]
+        stdout: StdioCollector {
+            onStreamFinished: { try { root.monitors = JSON.parse(text); } catch (e) { root.monitors = []; } }
         }
     }
     Process {
@@ -262,6 +271,24 @@ ApplicationWindow {
                     visible: root.page === "system"
                     icon: "desktop"; title: Translation.tr("Installed RAM")
                     subtitle: root.ram
+                }
+
+                Card {
+                    visible: root.page === "system"
+                    icon: "desktop"; title: Translation.tr("Display")
+                    subtitle: Translation.tr("Resolution, refresh rate, scale")
+                    Btn { text: Translation.tr("Open"); onClicked: root.page = "display" }
+                }
+
+                // ----- Anzeige
+                Repeater {
+                    model: root.page === "display" ? root.monitors : []
+                    delegate: Card {
+                        required property var modelData
+                        icon: "desktop"
+                        title: `${modelData.name}  ${modelData.make ?? ""} ${modelData.model ?? ""}`.trim()
+                        subtitle: `${modelData.width} x ${modelData.height}  |  ${Math.round(modelData.refreshRate)} Hz  |  ${Math.round(modelData.scale * 100)} %`
+                    }
                 }
 
                 // ----- Bluetooth

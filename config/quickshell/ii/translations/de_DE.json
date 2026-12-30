@@ -752,5 +752,10 @@
     "Center": "Zentriert",
     "Network Connections": "Netzwerkverbindungen",
     "Terminal (Admin)": "Terminal (Administrator)",
-    "Shut down or sign out": "Herunterfahren oder abmelden"
+    "Shut down or sign out": "Herunterfahren oder abmelden",
+    "Display settings": "Anzeigeeinstellungen",
+    "Personalize": "Anpassen",
+    "Open in Terminal": "In Terminal öffnen",
+    "Display": "Anzeige",
+    "Resolution, refresh rate, scale": "Auflösung, Bildwiederholrate, Skalierung"
 }
