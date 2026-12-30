@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.waffle.looks
@@ -22,6 +24,37 @@ Rectangle {
         }
         color: Looks.colors.bg0Border
         implicitHeight: 1
+    }
+
+    // Rechtsklick auf eine freie Stelle, wie in Windows 11 (liegt unter den Knoepfen)
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: event => {
+            menuAnchor.x = event.x;
+            if (taskbarMenu.active) taskbarMenu.updateAnchor();
+            taskbarMenu.active = true;
+        }
+    }
+    Item {
+        id: menuAnchor
+        width: 1
+        height: parent.height
+        BarMenu {
+            id: taskbarMenu
+            model: [
+                {
+                    iconName: "pulse",
+                    text: Translation.tr("Task Manager"),
+                    action: () => Quickshell.execDetached(["bash", "-c", Config.options.apps.taskManager])
+                },
+                {
+                    iconName: "settings",
+                    text: Translation.tr("Taskbar settings"),
+                    action: () => Quickshell.execDetached(["env", "WINSET_PAGE=taskbar", "qs", "-p", Quickshell.shellPath("winsettings.qml")])
+                },
+            ]
+        }
     }
 
     BarGroupRow {

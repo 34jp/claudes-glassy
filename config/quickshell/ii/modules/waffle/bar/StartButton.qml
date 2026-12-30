@@ -25,6 +25,10 @@ AppButton {
         extraVisibleCondition: root.shouldShowTooltip
     }
 
+    function openSettings(page) {
+        Quickshell.execDetached(["env", `WINSET_PAGE=${page}`, "qs", "-p", Quickshell.shellPath("winsettings.qml")]);
+    }
+
     altAction: () => {
         contextMenu.active = true;
     }
@@ -32,37 +36,22 @@ AppButton {
     BarMenu {
         id: contextMenu
 
+        // Reihenfolge wie Win+X in Windows 11
         model: [
-            {
-                text: Translation.tr("Terminal"),
-                action: () => {
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.terminal]);
-                }
-            },
-            {
-                text: Translation.tr("Task Manager"),
-                action: () => {
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.taskManager]);
-                }
-            },
-            {
-                text: Translation.tr("Settings"),
-                action: () => {
-                    Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("winsettings.qml")]);
-                }
-            },
-            {
-                text: Translation.tr("File Explorer"),
-                action: () => {
-                    Qt.openUrlExternally(Directories.home);
-                }
-            },
-            {
-                text: Translation.tr("Search"),
-                action: () => {
-                    Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "overview", "toggle"]);
-                }
-            },
+            { text: Translation.tr("Installed apps"), action: () => { root.openSettings("apps"); } },
+            { text: Translation.tr("System"), action: () => { root.openSettings("system"); } },
+            { text: Translation.tr("Network Connections"), action: () => { root.openSettings("network"); } },
+            { type: "separator" },
+            { text: Translation.tr("Terminal"), action: () => { Quickshell.execDetached(["bash", "-c", Config.options.apps.terminal]); } },
+            { text: Translation.tr("Terminal (Admin)"), action: () => { Quickshell.execDetached(["kitty", "sudo", "-i"]); } },
+            { type: "separator" },
+            { text: Translation.tr("Task Manager"), action: () => { Quickshell.execDetached(["bash", "-c", Config.options.apps.taskManager]); } },
+            { text: Translation.tr("Settings"), action: () => { root.openSettings("system"); } },
+            { text: Translation.tr("File Explorer"), action: () => { Qt.openUrlExternally(Directories.home); } },
+            { text: Translation.tr("Search"), action: () => { GlobalStates.searchOpen = true; } },
+            { type: "separator" },
+            { text: Translation.tr("Shut down or sign out"), action: () => { GlobalStates.sessionOpen = true; } },
+            { text: Translation.tr("Desktop"), action: () => { Quickshell.execDetached(["hyprctl", "eval", "glassy_show_desktop()"]); } },
         ]
     }
 }

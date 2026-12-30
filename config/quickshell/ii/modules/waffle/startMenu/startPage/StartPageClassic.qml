@@ -218,10 +218,18 @@ WPanelPageColumn {
         }
     }
 
+    // Die Seite ist vorgeladen: "Empfohlen" erst nach der Oeffnen-Animation auffrischen
+    Connections {
+        target: GlobalStates
+        function onSearchOpenChanged() { if (GlobalStates.searchOpen) refreshRecent.restart(); }
+    }
+    Timer { id: refreshRecent; interval: 400; onTriggered: recent.running = true }
+
     // Zuletzt benutzte Dateien (wie "Empfohlen")
     Process {
         id: recent
         property var items: []
+        property string lastText: ""
         running: true
         command: ["python3", "-c", `
 import json, os, urllib.parse, xml.etree.ElementTree as ET
@@ -241,6 +249,8 @@ print(json.dumps(out[:12]))
 `]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (this.text === recent.lastText) return;   // nichts Neues: Liste nicht neu bauen
+                recent.lastText = this.text;
                 try { recent.items = JSON.parse(this.text); } catch (e) { recent.items = []; }
             }
         }

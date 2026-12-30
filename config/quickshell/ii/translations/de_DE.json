@@ -743,5 +743,14 @@
     "Snipping Tool": "Snipping Tool",
     "Notepad": "Editor",
     "Calculator": "Rechner",
-    "Control Panel": "Systemsteuerung"
+    "Control Panel": "Systemsteuerung",
+    "Taskbar settings": "Taskleisteneinstellungen",
+    "Taskbar": "Taskleiste",
+    "Taskbar alignment": "Taskleistenausrichtung",
+    "Taskbar position": "Position der Taskleiste",
+    "Taskbar alignment and position": "Ausrichtung und Position der Taskleiste",
+    "Center": "Zentriert",
+    "Network Connections": "Netzwerkverbindungen",
+    "Terminal (Admin)": "Terminal (Administrator)",
+    "Shut down or sign out": "Herunterfahren oder abmelden"
 }

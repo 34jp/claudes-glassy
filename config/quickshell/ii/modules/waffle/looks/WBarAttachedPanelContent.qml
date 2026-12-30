@@ -15,11 +15,21 @@ Item {
 
     required property Item contentItem
     property real visualMargin: 12
+    property int openAnimDuration: 167   // kuerzester "Direct Entrance"-Wert aus Microsofts Vorgaben
     property int closeAnimDuration: 167
+    property bool openOnLoad: true       // false: wird vorgeladen und mit open() gezeigt
     property bool revealFromSides: false
     property bool revealFromLeft: true
 
+    function open() {
+        closeAnim.stop();
+        panelContent.sourceEdgeMargin = -(panelContent.implicitHeight + root.visualMargin);
+        panelContent.sideEdgeMargin = -(panelContent.implicitWidth + root.visualMargin);
+        openAnim.restart();
+    }
+
     function close() {
+        openAnim.stop();
         closeAnim.start();
     }
 
@@ -50,7 +60,7 @@ Item {
         }
 
         Component.onCompleted: {
-            openAnim.start();
+            if (root.openOnLoad) openAnim.start();
         }
 
         property real sourceEdgeMargin: -(implicitHeight + root.visualMargin)
@@ -85,7 +95,7 @@ Item {
     component OpenAnim: PropertyAnimation {
         target: panelContent
         to: root.visualMargin
-        duration: 250
+        duration: root.openAnimDuration
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Looks.transition.easing.bezierCurve.easeIn
     }

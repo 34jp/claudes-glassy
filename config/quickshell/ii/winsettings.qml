@@ -34,7 +34,8 @@ ApplicationWindow {
         { id: "apps", name: "Apps", icon: "apps" },
         { id: "accounts", name: "Accounts", icon: "person" },
         { id: "time", name: "Time & language", icon: "clock" },
-        { id: "update", name: "Windows Update", icon: "arrow-sync" }
+        { id: "update", name: "Windows Update", icon: "arrow-sync" },
+        { id: "taskbar", name: "Taskbar", icon: "desktop", parentPage: "personalization" }
     ]
     property string page: Quickshell.env("WINSET_PAGE") || "system"
     readonly property var current: pages.find(p => p.id === page) ?? pages[0]
@@ -190,11 +191,11 @@ ApplicationWindow {
                 }
             }
             Repeater {
-                model: root.pages
+                model: root.pages.filter(p => !p.parentPage)
                 delegate: WButton {
                     id: nav
                     required property var modelData
-                    readonly property bool active: root.page === modelData.id
+                    readonly property bool active: root.page === modelData.id || root.current.parentPage === modelData.id
                     Layout.fillWidth: true
                     implicitHeight: 38
                     color: active || hovered ? Looks.colors.bg2Hover : "transparent"
@@ -327,6 +328,27 @@ ApplicationWindow {
                     Btn { text: "Mac"; onClicked: root.run("glassy --platform mac && glassy --reload") }
                 }
 
+                Card {
+                    visible: root.page === "personalization"
+                    icon: "desktop"; title: Translation.tr("Taskbar")
+                    subtitle: Translation.tr("Taskbar alignment and position")
+                    Btn { text: Translation.tr("Open"); onClicked: root.page = "taskbar" }
+                }
+
+                // ----- Taskleiste
+                Card {
+                    visible: root.page === "taskbar"
+                    icon: "apps"; title: Translation.tr("Taskbar alignment")
+                    ChoiceBtn { text: Translation.tr("Left"); active: Config.options.waffles.bar.leftAlignApps; onClicked: Config.options.waffles.bar.leftAlignApps = true }
+                    ChoiceBtn { text: Translation.tr("Center"); active: !Config.options.waffles.bar.leftAlignApps; onClicked: Config.options.waffles.bar.leftAlignApps = false }
+                }
+                Card {
+                    visible: root.page === "taskbar"
+                    icon: "desktop"; title: Translation.tr("Taskbar position")
+                    ChoiceBtn { text: Translation.tr("Bottom"); active: Config.options.waffles.bar.bottom; onClicked: Config.options.waffles.bar.bottom = true }
+                    ChoiceBtn { text: Translation.tr("Top"); active: !Config.options.waffles.bar.bottom; onClicked: Config.options.waffles.bar.bottom = false }
+                }
+
                 // ----- Apps
                 WText { visible: root.page === "apps"; text: Translation.tr("Default apps"); font.weight: Looks.font.weight.strong }
                 Repeater {
@@ -433,6 +455,17 @@ ApplicationWindow {
         }
     }
 
+    }
+
+    component ChoiceBtn: Btn {
+        id: choice
+        property bool active: false
+        Rectangle {
+            visible: choice.active
+            anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 2 }
+            width: 16; height: 3; radius: 2
+            color: Looks.colors.accent
+        }
     }
 
     component PwField: WTextField { implicitWidth: 280; echoMode: TextInput.Password }

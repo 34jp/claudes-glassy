@@ -22,6 +22,19 @@ WBarAttachedPanelContent {
         id: context
     }
 
+    // Nach dem Schliessen (unsichtbar) frisch aufbauen: Seite, Listen und Untermenues sind wieder im Grundzustand
+    function rebuildLater() { rebuildTimer.restart(); }
+    function rebuild() {
+        rebuildTimer.stop();
+        pageContentLoader.active = false;
+        pageContentLoader.active = true;
+    }
+    function prepare() {
+        if (rebuildTimer.running) root.rebuild();
+        searchBar.forceFocus();
+    }
+    Timer { id: rebuildTimer; interval: 300; onTriggered: root.rebuild() }
+
     Keys.onPressed: event => {
         // Prevent Esc and Backspace from registering
         if (event.key === Qt.Key_Escape)
