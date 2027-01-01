@@ -24,7 +24,7 @@ in `vendor/ii-upstream-commit`) and puts the glassy look and fixes on top:
 | **Right sidebar** (SUPER+A / SUPER+N) | Notifications, quick toggles (Wi-Fi, Bluetooth, night light, game mode ...), calendar, to-do, timer |
 | **Themes** (SUPER+I -> Glassy) | Tokyo Night, Catppuccin Mocha, Full glass, See-through, Nord, Gruvbox, Rose Pine, Dracula, **Hatsune Miku**, **Alya** (uses an Alya wallpaper from your Pictures folder if there is one), **Lilith** (The NOexistenceN of you AND me), **Femme Soule** (Drunken Goddess Reflux), **Mita** (MiSide), Black/White, Everforest, Kanagawa, One Dark, Ayu Mirage, Vesper, Synthwave '84, Iceberg, Monokai, **Material You** (colors from the wallpaper) |
 | **Miku wallpapers** (SUPER+I -> Glassy) | Optional: a new random Hatsune Miku wallpaper from wallhaven.cc on every start, SFW only, in exactly your screen resolution (no up- or downscaling). Turned on automatically with the Miku theme |
-| **Theme wallpapers** (`glassy --theme-wall`) | Lilith, Femme Soule and Mita rotate only wallpapers you accepted yourself. `--theme-wall --review` opens a small local page with candidates from safebooru.org, konachan.net and wallhaven.cc to accept or reject, or drop your own files into `Pictures/Wallpapers/<theme>/ok/` |
+| **Theme wallpapers** (`glassy --theme-wall`) | Lilith, Femme Soule and Mita come with a shared list (links only, images are downloaded from their sources); reject what you do not like, add your own. `--theme-wall --review` opens a small local page with candidates from safebooru.org, konachan.net and wallhaven.cc to accept or reject, or drop your own files into `Pictures/Wallpapers/<theme>/ok/` |
 | **Two styles** (CTRL+SUPER+P) | Glassy (illogical-impulse) or Windows 11 (taskbar + start menu at the bottom) |
 | **Lock screen, session menu, OSD, media controls, screen snip, OCR, recording** | From the shell |
 
@@ -195,8 +195,8 @@ Quickshell-Shell von illogical-impulse (liegt in `config/quickshell/ii`) mit Gla
   Hatsune-Miku-Wallpaper von wallhaven.cc (nur SFW), exakt in deiner Bildschirm-Aufloesung, kein
   Hoch- oder Runterskalieren. Geht beim Miku-Theme automatisch an. Befehle: `glassy --miku-wall`
   (jetzt ein neues), `glassy --miku-start` (an/aus), `glassy --miku-res 1920x1080` (Aufloesung festlegen)
-- **Theme-Wallpaper (`glassy --theme-wall`):** Lilith, Femme Soule und Mita nutzen nur Bilder, die du
-  selbst angenommen hast. `--theme-wall --review` oeffnet eine kleine lokale Seite mit Kandidaten
+- **Theme-Wallpaper (`glassy --theme-wall`):** Lilith, Femme Soule und Mita bringen eine gemeinsame Liste mit
+  (nur Verweise, geladen wird von der Quelle). Was dir nicht gefaellt, lehnst du ab. `--theme-wall --review` oeffnet eine kleine lokale Seite mit Kandidaten
   von safebooru.org, konachan.net und wallhaven.cc zum Annehmen oder Ablehnen, oder du legst eigene Bilder nach `Bilder/Wallpapers/<theme>/ok/`.
 - **Zwei Stile (Strg+Super+P):** Glassy oder Windows 11 (Taskleiste + Startmenue unten)
 - Sperrbildschirm, Sitzungsmenue, Lautstaerke-Anzeige, Mediensteuerung, Screenshot mit

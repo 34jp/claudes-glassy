@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # ==================================================================
 #  claudes-glassy: Wallpaper zum Theme Lilith, Femme Soule oder Mita
-#  Es wird NUR verwendet, was du selbst angenommen hast.
+#  Verwendet wird die gemeinsame Liste (wall_lists/) plus was du selbst
+#  annimmst. Abgelehnte Bilder bleiben weg.
 #
 #    random_theme_wall.sh               ein anderes angenommenes Bild setzen
 #    random_theme_wall.sh --review      lokale Seite zum Annehmen/Ablehnen
 #                                       (wall_review.py)
-#    random_theme_wall.sh --startup     beim Hyprland-Start (nur wenn eingeschaltet)
+#    random_theme_wall.sh --startup     beim Hyprland-Start: Liste abgleichen, wechseln
+#                                       nur wenn eingeschaltet
+#    random_theme_wall.sh --export      eigene Bilder zeigen, die noch nicht in
+#                                       wall_lists/ stehen
 #
 #  Angenommene Bilder: <Bilder>/Wallpapers/<theme>/ok/  (eigene Dateien
 #  kannst du einfach dazulegen).
@@ -35,14 +39,11 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --startup) startup=1 ;;
         --review)  review=1 ;;
+        --export)  exec python3 "$SCRIPT_DIR/wall_review.py" --export ;;
         lilith|femme|mita) start="$1" ;;
     esac
     shift
 done
-
-if [ "$startup" = 1 ]; then
-    [ "$(setting themeWallOnStart false)" = true ] || exit 0
-fi
 
 theme="$(setting theme tokyo)"
 if [ "$review" = 1 ]; then
@@ -59,6 +60,14 @@ WALL_DIR="$pictures/Wallpapers/$theme/ok"
 mkdir -p "$STATE_DIR" "$WALL_DIR"
 exec 9>"$STATE_DIR/theme-wall.lock"
 flock -n 9 || exit 0   # laeuft schon
+
+# gemeinsame Liste aus dem Repo: ohne Bild erst eins holen, den Rest im Hintergrund
+sync_list() { python3 "$SCRIPT_DIR/wall_review.py" --sync "$theme" "$@" 9>&-; }
+[ -n "$(find "$WALL_DIR" -maxdepth 1 -type f ! -name '*.part' -print -quit)" ] || sync_list 1
+( sync_list </dev/null >/dev/null 2>&1 & )
+
+# beim Start nur wechseln, wenn eingeschaltet
+if [ "$startup" = 1 ] && [ "$(setting themeWallOnStart false)" != true ]; then exit 0; fi
 
 current="$(jq -r '.background.wallpaperPath // empty' "$SHELL_CONFIG" 2>/dev/null)"
 apply_wall() { bash "$SCRIPT_DIR/../switchwall.sh" --image "$1" >/dev/null 2>&1; }

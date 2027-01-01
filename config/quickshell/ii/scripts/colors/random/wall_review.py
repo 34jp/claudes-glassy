@@ -5,7 +5,7 @@ Start: glassy --theme-wall --review [lilith|femme|mita]
 Laeuft nur auf 127.0.0.1. Angenommene Bilder landen in
 <Bilder>/Wallpapers/<theme>/ok/, abgelehnte merkt sich eine Liste.
 """
-import concurrent.futures, http.server, json, os, secrets, shutil, subprocess, sys, threading
+import concurrent.futures, fcntl, http.server, json, os, secrets, shutil, subprocess, sys, threading, time
 import urllib.parse, urllib.request
 
 THEMES = {
@@ -21,6 +21,7 @@ STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or HOME + "/.local/state",
 TOKEN = secrets.token_urlsafe(16)
 UA = {"User-Agent": "claudes-glassy/1.0 (wallpaper review)"}
 CACHE, LOCK = {}, threading.Lock()
+PAUSE = 1.5   # Sekunden zwischen zwei Downloads beim Abgleich
 
 
 def pictures():
@@ -221,6 +222,68 @@ def listing(theme, reload):
                             (os.listdir(d) if os.path.isdir(d) else []))}
 
 
+def listed(theme):
+    """Die gemeinsame Liste aus dem Repo: eine Zeile pro Bild, quelle-id."""
+    try:
+        with open(os.path.join(SCRIPTS, "wall_lists", theme + ".txt")) as f:
+            return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+    except OSError:
+        return []
+
+
+def resolve(ident):
+    source, num = ident.split("-", 1)
+    if not num.isalnum():
+        raise ValueError("ungueltige ID")
+    if source == "safebooru":
+        p = api("https://safebooru.org/index.php", page="dapi", s="post", q="index", json=1, id=num)[0]
+        return item(source, num, "", p["file_url"], "", p.get("width"), p.get("height"))
+    if source == "konachan":
+        p = api("https://konachan.net/post.json", tags="id:" + num)[0]
+        return item(source, num, "", p["file_url"], "", p.get("width"), p.get("height"))
+    if source == "wallhaven":
+        p = api("https://wallhaven.cc/api/v1/w/" + num)["data"]
+        return item(source, num, "", p["path"], "", p["dimension_x"], p["dimension_y"])
+    raise ValueError("unbekannte Quelle")
+
+
+def sync(theme, limit=0):
+    """Laedt fehlende Bilder der gemeinsamen Liste. Abgelehnte bleiben weg."""
+    os.makedirs(STATE, exist_ok=True)
+    lock = open(f"{STATE}/wall-sync-{theme}.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return 0
+    done = failed = 0
+    for ident in listed(theme):
+        if accepted_file(theme, ident) or {ident, ident.split("-", 1)[-1]} & rejected(theme):
+            continue
+        for attempt in range(3):   # safebooru antwortet bei zu vielen Anfragen mit 404
+            time.sleep(PAUSE * (1 + 3 * attempt))
+            try:
+                save(theme, resolve(ident))
+                done, failed = done + 1, 0
+                break
+            except Exception as e:
+                if attempt == 2:
+                    failed += 1
+                    print(f"{ident}: {e}", file=sys.stderr)
+        if failed >= 3 or (limit and done >= limit):   # offline: nicht ewig warten
+            break
+    return done
+
+
+def export():
+    """Eigene angenommene Bilder, die noch nicht in der gemeinsamen Liste stehen."""
+    for theme in THEMES:
+        d, have = ok_dir(theme), set(listed(theme))
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            ident = os.path.splitext(f)[0].removeprefix(theme + "-")
+            if ident.split("-")[0] in ("safebooru", "konachan", "wallhaven") and ident not in have:
+                print(theme, ident)
+
+
 PAGE = """<!doctype html><html lang=de><meta charset=utf-8><title>glassy Wallpaper</title>
 <style>
 body{margin:0;background:#111;color:#ddd;font:14px monospace}
@@ -320,6 +383,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 def main():
+    if sys.argv[1:2] == ["--sync"] and sys.argv[2:] and sys.argv[2] in THEMES:
+        sync(sys.argv[2], int(sys.argv[3]) if sys.argv[3:] else 0)
+        return
+    if sys.argv[1:2] == ["--export"]:
+        return export()
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.start_theme = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in THEMES else "mita"
     url = f"http://127.0.0.1:{server.server_port}/?t={TOKEN}"
