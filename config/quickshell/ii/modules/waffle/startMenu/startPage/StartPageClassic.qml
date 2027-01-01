@@ -21,6 +21,7 @@ WPanelPageColumn {
         "discord", "vesktop", "steam", "org.kde.gwenview", "org.kde.kate", "org.kde.okular", "obs", "com.obsproject.Studio",
         "org.kde.ark", "org.kde.spectacle", "pavucontrol", "org.kde.kcalc", "org.gnome.Calculator", "btop"]
     readonly property var pinnedEntries: {
+        DesktopEntries.applications.values;   // neu berechnen, wenn sich die App-Liste aendert
         const ids = [];
         for (const id of Config.options.launcher.pinnedApps) if (!ids.includes(id) && id !== "cmake-gui") ids.push(id);   // cmake-gui = alter end-4-Standard
         for (const id of fallbackIds) if (ids.length < 18 && !ids.includes(id)) ids.push(id);

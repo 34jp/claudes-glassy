@@ -15,6 +15,15 @@ AppButton {
     readonly property bool isSeparator: appEntry.appId === "SEPARATOR"
     property var desktopEntry: DesktopEntries.heuristicLookup(appEntry.appId)
 
+    // Aendert sich die App-Liste (Installation, Update), werden alle Eintraege neu erzeugt und der alte ist tot:
+    // neu nachschlagen, sonst fehlt der Name und ein Klick startet nichts
+    Connections {
+        target: DesktopEntries.applications
+        function onValuesChanged() {
+            if (!root.isSeparator) root.desktopEntry = DesktopEntries.heuristicLookup(root.appEntry.appId);
+        }
+    }
+
     Timer {
         // Retry looking up the desktop entry if it failed (e.g. database not loaded yet)
         property int retryCount: 5
