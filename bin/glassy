@@ -19,7 +19,7 @@
 #    glassy --alya-wall   neues Alya-Wallpaper von wallhaven in deiner Aufloesung
 #    glassy --alya-res    Aufloesung fuer Alya-Wallpaper (glassy --alya-res 1920x1080, ohne Wert: auto)
 #    glassy --alya-start  Alya-Wallpaper bei jedem Start an/aus
-#    glassy --theme-wall  neues Wallpaper zum Theme Lilith, Femme Soule oder Mita
+#    glassy --theme-wall  anderes angenommenes Wallpaper (Lilith, Femme Soule, Mita); --review: neue pruefen
 #    glassy --miku-res    Aufloesung fuer Miku-Wallpaper (glassy --miku-res 1920x1080, ohne Wert: auto)
 #    glassy --miku-start  Miku-Wallpaper bei jedem Start an/aus
 #    glassy --idle [on|off]  automatisch sperren + Bildschirm aus (hypridle) an/aus

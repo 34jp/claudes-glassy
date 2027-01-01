@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
 # ==================================================================
-#  claudes-glassy: zufaelliges Wallpaper zum Theme Lilith, Femme Soule oder Mita
+#  claudes-glassy: Wallpaper zum Theme Lilith, Femme Soule oder Mita
+#  Es wird NUR verwendet, was du selbst angenommen hast.
 #
-#    random_theme_wall.sh               jetzt ein neues zum aktiven Theme holen
+#    random_theme_wall.sh               ein anderes angenommenes Bild setzen
+#    random_theme_wall.sh --review      Vorschlaege von wallhaven.cc ansehen und
+#                                       einzeln annehmen oder ablehnen (im Terminal)
 #    random_theme_wall.sh --startup     beim Hyprland-Start (nur wenn eingeschaltet)
-#    random_theme_wall.sh --res 2560x1440   Aufloesung erzwingen
+#    random_theme_wall.sh --res 2560x1440   Aufloesung fuer --review
 #
-#  Mita, Femme Soule: wallhaven.cc (nur SFW). Erst exakt deine Aufloesung,
-#  sonst ein groesseres Querformat-Bild (wird nur verkleinert).
-#  Lilith: wallhaven hat keine Bilder, darum die Screenshots der Steam-Seite
-#  (1920x1080, auf groesseren Bildschirmen also hochskaliert).
-#  Die Bilder werden nur auf deinen PC geladen, nicht mit dem Repo verteilt.
-#
-#  ~/.config/illogical-impulse/config.json -> .glassy:
-#    themeWallOnStart  true/false
-#    themeWallKeep     wie viele alte Bilder je Theme behalten (Standard 15)
+#  Angenommene Bilder: <Bilder>/Wallpapers/<theme>/ok/  (eigene Dateien
+#  kannst du einfach dazulegen). wallhaven hat fuer Lilith nichts, dort
+#  geht nur der eigene Ordner.
 # ==================================================================
 set -uo pipefail
 
@@ -40,10 +37,12 @@ detect_res() {
 }
 
 startup=0
+review=0
 res=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --startup) startup=1 ;;
+        --review)  review=1 ;;
         --res)     res="${2:-}"; shift ;;
     esac
     shift
@@ -63,73 +62,72 @@ esac
 
 pictures="$HOME/Pictures"
 command -v xdg-user-dir >/dev/null 2>&1 && pictures="$(xdg-user-dir PICTURES)"
-WALL_DIR="$pictures/Wallpapers/$theme"
+WALL_DIR="$pictures/Wallpapers/$theme/ok"
 mkdir -p "$STATE_DIR" "$WALL_DIR"
 exec 9>"$STATE_DIR/theme-wall.lock"
 flock -n 9 || exit 0   # laeuft schon
 
-if ! [[ "$res" =~ ^[0-9]+x[0-9]+$ ]]; then
-    for _ in $(seq 1 20); do
-        res="$(detect_res)"
-        [[ "$res" =~ ^[0-9]+x[0-9]+$ ]] && break
-        sleep 0.5
-    done
+current="$(jq -r '.background.wallpaperPath // empty' "$SHELL_CONFIG" 2>/dev/null)"
+apply_wall() { bash "$SCRIPT_DIR/../switchwall.sh" --image "$1" >/dev/null 2>&1; }
+
+if [ "$review" = 0 ]; then
+    pick="$(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null \
+        | grep -vxF -- "$current" | shuf -n 1)"
+    if [ -z "$pick" ]; then
+        case "$current" in "$WALL_DIR"/*) exit 0 ;; esac   # das einzige angenommene ist schon aktiv
+        [ "$startup" = 1 ] || say "Noch kein Bild angenommen: glassy --theme-wall --review (oder Bilder nach $WALL_DIR legen)"
+        exit 0
+    fi
+    apply_wall "$pick"
+    echo "Wallpaper gesetzt: $pick"
+    exit 0
 fi
+
+# ---------------------------------------------------------------- --review
+if [ -z "$query" ]; then
+    echo "Fuer Lilith gibt es auf wallhaven.cc nichts. Lege eigene Bilder nach $WALL_DIR"
+    exit 0
+fi
+if ! [[ "$res" =~ ^[0-9]+x[0-9]+$ ]]; then res="$(detect_res)"; fi
 [[ "$res" =~ ^[0-9]+x[0-9]+$ ]] || res="1920x1080"
 
-if [ "$startup" = 1 ]; then   # auf Netz warten (max. ~60 s)
-    for _ in $(seq 1 30); do
-        curl -s -m 3 -o /dev/null "https://wallhaven.cc" && break
-        sleep 2
-    done
-fi
-
-# Liste "id url" der passenden Bilder
-wallhaven() {   # $@ = zusaetzliche Filter
+wallhaven() {   # $@ = zusaetzliche Filter, Ausgabe "id url"
     local args=() a
     for a in "$@"; do args+=(--data-urlencode "$a"); done
     curl -s -f -m 20 -A claudes-glassy -G "https://wallhaven.cc/api/v1/search" \
         --data-urlencode "q=$query" --data-urlencode "categories=111" \
-        --data-urlencode "purity=100" --data-urlencode "sorting=random" "${args[@]}" \
+        --data-urlencode "purity=100" "${args[@]}" \
         | jq -r '.data[] | "\(.id) \(.path)"' 2>/dev/null
 }
 
-if [ "$theme" = lilith ]; then
-    list="$(curl -s -f -m 20 -A claudes-glassy "https://store.steampowered.com/api/appdetails?appids=2873080" \
-        | jq -r '."2873080".data.screenshots[] | "\(.id) \(.path_full)"' 2>/dev/null)"
-else
-    list="$(wallhaven "resolutions=$res")"
-    [ -n "$list" ] || list="$(wallhaven "atleast=$res" "ratios=landscape")"
-fi
-if [ -z "$list" ]; then
-    say "Kein Bild gefunden oder Seite nicht erreichbar - Wallpaper bleibt wie es ist."
-    exit 1
-fi
+# erst exakt deine Aufloesung, danach groessere Querformate
+list="$( { wallhaven "resolutions=$res"; wallhaven "atleast=$res" "ratios=landscape"; } | awk '!seen[$1]++' )"
+[ -n "$list" ] || { say "Keine Vorschlaege gefunden oder wallhaven.cc nicht erreichbar."; exit 1; }
 
-current="$(jq -r '.background.wallpaperPath // empty' "$SHELL_CONFIG" 2>/dev/null)"
-pick=""; url=""
-while read -r id u; do
-    case "$current" in *"$theme-$id."*) continue ;; esac
-    pick="$id"; url="$u"; break
-done < <(echo "$list" | shuf)
-[ -n "$pick" ] || { say "Kein anderes Bild gefunden."; exit 1; }
+rejected="$STATE_DIR/wall-rejected-$theme"
+touch "$rejected"
+tmp="$(mktemp -d)"
+keep_wall="$current"
+trap 'apply_wall "$keep_wall"; rm -rf "$tmp"' EXIT
+trap 'exit 130' INT TERM
 
-ext="${url%%\?*}"; ext="${ext##*.}"
-dest="$WALL_DIR/$theme-$pick.$ext"
-if [ ! -s "$dest" ]; then
-    curl -s -f -m 60 -A claudes-glassy "$url" -o "$dest.part" && mv "$dest.part" "$dest" || {
-        rm -f "$dest.part"
-        say "Download fehlgeschlagen - Wallpaper bleibt wie es ist."
-        exit 1
-    }
-fi
-
-bash "$SCRIPT_DIR/../switchwall.sh" --image "$dest" >/dev/null 2>&1
-echo "Wallpaper gesetzt: $dest"
-
-keep="$(setting themeWallKeep 15)"
-[[ "$keep" =~ ^[0-9]+$ ]] || keep=15
-ls -1t "$WALL_DIR/$theme-"* 2>/dev/null | tail -n +"$((keep + 1))" | while read -r f; do
-    [ "$f" = "$dest" ] || rm -f "$f"
-done
+echo "Jedes Bild wird kurz als Wallpaper gezeigt. j = annehmen, n = ablehnen, q = fertig"
+while read -r id url <&3; do
+    grep -qxF -- "$id" "$rejected" && continue
+    ext="${url##*.}"
+    [ -e "$WALL_DIR/$theme-$id.$ext" ] && continue
+    img="$tmp/$theme-$id.$ext"
+    curl -s -f -m 60 -A claudes-glassy "$url" -o "$img" || continue
+    apply_wall "$img"
+    answer=""
+    while [[ ! "$answer" =~ ^[jynq]$ ]]; do
+        read -r -p "https://wallhaven.cc/w/$id  [j/n/q] " answer || answer=q
+    done
+    case "$answer" in
+        j|y) cp "$img" "$WALL_DIR/" && keep_wall="$WALL_DIR/$theme-$id.$ext" ;;
+        n)   echo "$id" >> "$rejected" ;;
+        q)   break ;;
+    esac
+done 3<<< "$list"
+echo "Fertig. Angenommen liegen in $WALL_DIR"
 exit 0
