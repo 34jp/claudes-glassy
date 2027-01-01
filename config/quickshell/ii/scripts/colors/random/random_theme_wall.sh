@@ -29,7 +29,7 @@ setting() {   # $1 = Schluessel unter .glassy, $2 = Standardwert
 
 say() {
     echo "$*"
-    command -v notify-send >/dev/null 2>&1 && notify-send -a "Theme-Wallpaper" -i preferences-desktop-wallpaper "Theme-Wallpaper" "$*" >/dev/null 2>&1 &
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "Theme-Wallpaper" -i preferences-desktop-wallpaper "Theme-Wallpaper" "$*" >/dev/null 2>&1 9>&- &
 }
 
 startup=0
@@ -79,6 +79,7 @@ if [ -z "$pick" ]; then
     [ "$startup" = 1 ] || say "Noch kein Bild angenommen: glassy --theme-wall --review (oder Bilder nach $WALL_DIR legen)"
     exit 0
 fi
+exec 9>&-   # Sperre vorher freigeben: switchwall.sh kann an einer Benachrichtigung haengen
 apply_wall "$pick"
 echo "Wallpaper gesetzt: $pick"
 exit 0
