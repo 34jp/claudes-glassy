@@ -21,6 +21,7 @@ WPanelPageColumn {
         "discord", "vesktop", "steam", "org.kde.gwenview", "org.kde.kate", "org.kde.okular", "obs", "com.obsproject.Studio",
         "org.kde.ark", "org.kde.spectacle", "pavucontrol", "org.kde.kcalc", "org.gnome.Calculator", "btop"]
     readonly property var pinnedEntries: {
+        DesktopEntries.applications.values;   // neu berechnen, wenn sich die App-Liste aendert
         const ids = [];
         for (const id of Config.options.launcher.pinnedApps) if (!ids.includes(id) && id !== "cmake-gui") ids.push(id);   // cmake-gui = alter end-4-Standard
         for (const id of fallbackIds) if (ids.length < 18 && !ids.includes(id)) ids.push(id);
@@ -79,7 +80,7 @@ WPanelPageColumn {
                             desktopEntry: modelData
                             onClicked: {
                                 GlobalStates.searchOpen = false;
-                                desktopEntry.execute();
+                                AppSearch.launch(desktopEntry);
                             }
                         }
                     }
@@ -167,7 +168,7 @@ WPanelPageColumn {
                         color: hovered ? Looks.colors.bg2Hover : "transparent"
                         onClicked: {
                             GlobalStates.searchOpen = false;
-                            row.modelData.entry.execute();
+                            AppSearch.launch(row.modelData.entry);
                         }
                         contentItem: RowLayout {
                             spacing: 12
@@ -179,7 +180,7 @@ WPanelPageColumn {
                             }
                             WText {
                                 Layout.fillWidth: true
-                                text: row.modelData.entry?.name ?? ""
+                                text: Looks.appName(row.modelData.entry)
                                 elide: Text.ElideRight
                             }
                         }
@@ -218,10 +219,18 @@ WPanelPageColumn {
         }
     }
 
+    // Die Seite ist vorgeladen: "Empfohlen" erst nach der Oeffnen-Animation auffrischen
+    Connections {
+        target: GlobalStates
+        function onSearchOpenChanged() { if (GlobalStates.searchOpen) refreshRecent.restart(); }
+    }
+    Timer { id: refreshRecent; interval: 400; onTriggered: recent.running = true }
+
     // Zuletzt benutzte Dateien (wie "Empfohlen")
     Process {
         id: recent
         property var items: []
+        property string lastText: ""
         running: true
         command: ["python3", "-c", `
 import json, os, urllib.parse, xml.etree.ElementTree as ET
@@ -241,6 +250,8 @@ print(json.dumps(out[:12]))
 `]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (this.text === recent.lastText) return;   // nichts Neues: Liste nicht neu bauen
+                recent.lastText = this.text;
                 try { recent.items = JSON.parse(this.text); } catch (e) { recent.items = []; }
             }
         }
@@ -289,7 +300,21 @@ print(json.dumps(out[:12]))
         }
         contentItem: RowLayout {
             spacing: 12
+            // Bilder wie bei Windows als Vorschau zeigen
+            Image {
+                id: thumb
+                readonly property bool isImage: /\.(png|jpe?g|webp|gif)$/i.test(rb.file?.name ?? "")
+                Layout.leftMargin: 10
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
+                visible: isImage && status === Image.Ready
+                source: isImage ? "file://" + encodeURI(rb.file.path).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
+                sourceSize: Qt.size(56, 56)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
             WAppIcon {
+                visible: !thumb.visible
                 Layout.leftMargin: 10
                 iconName: {
                     const ext = (rb.file?.name ?? "").split(".").pop().toLowerCase();

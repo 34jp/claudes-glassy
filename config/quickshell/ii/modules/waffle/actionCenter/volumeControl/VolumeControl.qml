@@ -63,7 +63,7 @@ Item {
 
                 onClicked: {
                     Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "sidebarLeft", "toggle"]);
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.volumeMixer]);
+                    Quickshell.execDetached(["env", "WINSET_PAGE=system", "qs", "-p", Quickshell.shellPath("winsettings.qml")]);
                 }
 
                 contentItem: Item {

@@ -42,5 +42,26 @@ Variants {
             source: Config.options.background.wallpaperPath
             fillMode: Image.PreserveAspectCrop
         }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: menuLoader.active = false
+            onClicked: event => {
+                if (event.button !== Qt.RightButton) return;
+                menuLoader.at = Qt.point(event.x, event.y);
+                menuLoader.active = true;
+            }
+        }
+        Loader { // jedes Mal neu, sonst greift das Schliessen bei Klick daneben nicht
+            id: menuLoader
+            property point at
+            active: false
+            sourceComponent: DesktopMenu {
+                anchor.window: panelRoot
+                at: menuLoader.at
+                onDone: menuLoader.active = false
+            }
+        }
     }
 }

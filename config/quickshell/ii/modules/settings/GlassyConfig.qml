@@ -83,7 +83,18 @@ ContentPage {
                 { value: "dracula", displayName: "Dracula", icon: "bedtime" },
                 { value: "miku", displayName: "Hatsune Miku", icon: "music_note" },
                 { value: "alya", displayName: "Alya", icon: "diamond" },
+                { value: "lilith", displayName: "Lilith", icon: "all_inclusive" },
+                { value: "femme", displayName: "Femme Soule", icon: "local_bar" },
+                { value: "mita", displayName: "Mita", icon: "videogame_asset" },
                 { value: "mono", displayName: Translation.tr("Black/White"), icon: "contrast" },
+                { value: "everforest", displayName: "Everforest", icon: "forest" },
+                { value: "kanagawa", displayName: "Kanagawa", icon: "waves" },
+                { value: "onedark", displayName: "One Dark", icon: "dark_mode" },
+                { value: "ayu", displayName: "Ayu Mirage", icon: "wb_twilight" },
+                { value: "vesper", displayName: "Vesper", icon: "nights_stay" },
+                { value: "synthwave", displayName: "Synthwave '84", icon: "bolt" },
+                { value: "iceberg", displayName: "Iceberg", icon: "severe_cold" },
+                { value: "monokai", displayName: "Monokai", icon: "palette" },
                 { value: "material", displayName: "Material You", icon: "wallpaper" }
             ]
         }

@@ -119,6 +119,30 @@ THEMES = {
         "on_accent": "0b0d16", "glass": 1.0, "term": 0.72,
         "roles": ("blue", "cyan", "pink"),
     },
+    "lilith": {
+        "label": "Lilith", "desc": "Schwarz/Weiss mit roten Augen",
+        "bg": "0e0e10", "bg_dark": "08080a", "hl": "232327", "fg": "f4f4f6", "fg_dark": "c9c9cf",
+        "comment": "70707a", "blue": "dcdce4", "cyan": "c4c8d2", "purple": "aaa4b4", "pink": "e23b4e",
+        "green": "b4c4b6", "red": "f0485a", "yellow": "d9cfb4", "orange": "d69a8a", "teal": "aeb6bd",
+        "on_accent": "0a0a0c", "glass": 0.9, "term": 0.74,
+        "roles": ("blue", "pink", "purple"),
+    },
+    "femme": {
+        "label": "Femme Soule", "desc": "Rosa Neon und schwarzer Lack",
+        "bg": "130a0f", "bg_dark": "0b0609", "hl": "2f1824", "fg": "fbe9f0", "fg_dark": "e0c2ce",
+        "comment": "8c6674", "blue": "b89cff", "cyan": "f2a7c8", "purple": "d987e0", "pink": "ff5c9d",
+        "green": "9fd9a8", "red": "ff4d6d", "yellow": "f0c987", "orange": "ff8f70", "teal": "e8879f",
+        "on_accent": "14060c", "glass": 0.95, "term": 0.72,
+        "roles": ("pink", "red", "yellow"),
+    },
+    "mita": {
+        "label": "Mita", "desc": "Pulli-Orange, Rockblau, Haar-Violett",
+        "bg": "171523", "bg_dark": "100f1a", "hl": "2b2742", "fg": "f7f0ea", "fg_dark": "d2cad8",
+        "comment": "736d92", "blue": "6d8dff", "cyan": "8fd3f4", "purple": "a48cf0", "pink": "ff86a8",
+        "green": "97d99a", "red": "f2606f", "yellow": "ffd07a", "orange": "ff9a4d", "teal": "7fb8e8",
+        "on_accent": "14111f", "glass": 1.0, "term": 0.72,
+        "roles": ("orange", "purple", "blue"),
+    },
     "mono": {
         "label": "Schwarz/Weiss", "desc": "Minimal, keine Farben",
         "bg": "141414", "bg_dark": "0e0e0e", "hl": "2a2a2a", "fg": "f2f2f2", "fg_dark": "cfcfcf",
@@ -126,6 +150,70 @@ THEMES = {
         "green": "d0d0d0", "red": "ff6b6b", "yellow": "e8e8e8", "orange": "dcdcdc", "teal": "cfcfcf",
         "on_accent": "0e0e0e", "glass": 0.9, "term": 0.75,
         "roles": ("blue", "cyan", "purple"),
+    },
+    "everforest": {
+        "label": "Everforest", "desc": "Waldgruen, warm, gedeckt",
+        "bg": "2d353b", "bg_dark": "232a2e", "hl": "3d484d", "fg": "d3c6aa", "fg_dark": "c5b9a0",
+        "comment": "859289", "blue": "7fbbb3", "cyan": "83c092", "purple": "d699b6", "pink": "d699b6",
+        "green": "a7c080", "red": "e67e80", "yellow": "dbbc7f", "orange": "e69875", "teal": "83c092",
+        "on_accent": "232a2e", "glass": 1.0, "term": 0.76,
+        "roles": ("green", "blue", "teal"),
+    },
+    "kanagawa": {
+        "label": "Kanagawa", "desc": "Tusche und Gold, japanisch ruhig",
+        "bg": "181616", "bg_dark": "0d0c0c", "hl": "282727", "fg": "c5c9c5", "fg_dark": "b4b8b3",
+        "comment": "625e5a", "blue": "8ba4b0", "cyan": "7fb4ca", "purple": "957fb8", "pink": "d27e99",
+        "green": "87a987", "red": "c4746e", "yellow": "c4b28a", "orange": "b6927b", "teal": "7aa89f",
+        "on_accent": "0d0c0c", "glass": 1.0, "term": 0.75,
+        "roles": ("blue", "purple", "teal"),
+    },
+    "onedark": {
+        "label": "One Dark", "desc": "Der Klassiker aus Atom, Blau/Lila",
+        "bg": "282c34", "bg_dark": "21252b", "hl": "3e4451", "fg": "abb2bf", "fg_dark": "9da5b4",
+        "comment": "5c6370", "blue": "61afef", "cyan": "56b6c2", "purple": "c678dd", "pink": "e06c9f",
+        "green": "98c379", "red": "e06c75", "yellow": "e5c07b", "orange": "d19a66", "teal": "56b6c2",
+        "on_accent": "21252b", "glass": 1.0, "term": 0.75,
+        "roles": ("blue", "purple", "cyan"),
+    },
+    "ayu": {
+        "label": "Ayu Mirage", "desc": "Mitternachtsblau mit Orange",
+        "bg": "1f2430", "bg_dark": "171b24", "hl": "28303d", "fg": "cbccc6", "fg_dark": "b3b7c1",
+        "comment": "707a8c", "blue": "73d0ff", "cyan": "95e6cb", "purple": "d4bfff", "pink": "f28779",
+        "green": "bae67e", "red": "f28779", "yellow": "ffd580", "orange": "ffa759", "teal": "95e6cb",
+        "on_accent": "171b24", "glass": 1.0, "term": 0.74,
+        "roles": ("blue", "orange", "purple"),
+    },
+    "vesper": {
+        "label": "Vesper", "desc": "Fast schwarz, ein warmes Orange",
+        "bg": "1a1a1a", "bg_dark": "121212", "hl": "262626", "fg": "f0f0f0", "fg_dark": "d0d0d0",
+        "comment": "7a7a7a", "blue": "99ffe4", "cyan": "99ffe4", "purple": "ffc799", "pink": "ff9e9e",
+        "green": "99ffe4", "red": "ff8080", "yellow": "ffc799", "orange": "ffc799", "teal": "99ffe4",
+        "on_accent": "121212", "glass": 1.0, "term": 0.78,
+        "roles": ("orange", "teal", "purple"),
+    },
+    "synthwave": {
+        "label": "Synthwave '84", "desc": "Neon, Pink und Cyan, retro-futuristisch",
+        "bg": "241b2f", "bg_dark": "1a1425", "hl": "342a44", "fg": "f4eee4", "fg_dark": "d8d0e0",
+        "comment": "848bbd", "blue": "36f9f6", "cyan": "36f9f6", "purple": "b893ce", "pink": "ff7edb",
+        "green": "72f1b8", "red": "fe4450", "yellow": "fede5d", "orange": "ff8b39", "teal": "36f9f6",
+        "on_accent": "1a1425", "glass": 0.9, "term": 0.7,
+        "roles": ("pink", "purple", "cyan"),
+    },
+    "iceberg": {
+        "label": "Iceberg", "desc": "Eisblau und Violett, kuehl und still",
+        "bg": "161821", "bg_dark": "0f1117", "hl": "1e2132", "fg": "c6c8d1", "fg_dark": "a8adc0",
+        "comment": "6b7089", "blue": "84a0c6", "cyan": "89b8c2", "purple": "a093c7", "pink": "b4a6d5",
+        "green": "b4be82", "red": "e27878", "yellow": "e9b189", "orange": "e2a478", "teal": "89b8c2",
+        "on_accent": "0f1117", "glass": 1.0, "term": 0.75,
+        "roles": ("blue", "purple", "cyan"),
+    },
+    "monokai": {
+        "label": "Monokai", "desc": "Klassisch, kraeftig, Magenta/Gruen",
+        "bg": "272822", "bg_dark": "1e1f1a", "hl": "3e3d32", "fg": "f8f8f2", "fg_dark": "dcdcd4",
+        "comment": "75715e", "blue": "66d9ef", "cyan": "66d9ef", "purple": "ae81ff", "pink": "f92672",
+        "green": "a6e22e", "red": "f92672", "yellow": "e6db74", "orange": "fd971f", "teal": "66d9ef",
+        "on_accent": "1e1f1a", "glass": 1.0, "term": 0.76,
+        "roles": ("orange", "green", "purple"),
     },
 }
 MATERIAL = "material"
@@ -852,6 +940,12 @@ def _ensure_windows_fonts():
                      start_new_session=True)
 
 
+def _ensure_windows_icons():
+    """Win11-Icons (GPL-3.0, fester Stand) holen und aktivieren, im Hintergrund. Fremde Skripte werden nicht ausgefuehrt."""
+    helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "windows_icons.sh")
+    subprocess.Popen(["bash", helper], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def _set_cursor(theme, size):
     _gs("org.gnome.desktop.interface.cursor-theme", theme)
     _gs("org.gnome.desktop.interface.cursor-size", str(size))
@@ -859,9 +953,40 @@ def _set_cursor(theme, size):
         subprocess.run(["hyprctl", "setcursor", theme, str(size)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def _kde_icons_now():
+    r = subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
 def _kde_icons(theme):
     subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", theme],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # offenen KDE-Programmen Bescheid geben, sonst sehen sie den Wechsel erst nach einem Neustart
+    for group in range(6):
+        subprocess.run(["dbus-send", "--session", "--type=signal", "/KIconLoader",
+                        "org.kde.KIconLoader.iconChanged", f"int32:{group}"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _restart_shell():
+    """Die Shell merkt sich geladene Symbole: nach einem Icon-Wechsel einmal neu starten (falls sie laeuft)."""
+    script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "restart_shell.sh")
+    subprocess.Popen(["bash", script, "0.6"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def _gtk_ini_icons(theme):
+    for v in ("gtk-3.0", "gtk-4.0"):
+        path = os.path.join(XDG_CONFIG, v, "settings.ini")
+        try:
+            with open(path, encoding="utf-8") as f:
+                old = f.read()
+        except OSError:
+            continue
+        new = re.sub(r"(?m)^gtk-icon-theme-name=.*$", lambda _: "gtk-icon-theme-name=" + theme, old)
+        if new != old:
+            write(path, new)
 
 
 def look_extras(cfg):
@@ -889,6 +1014,7 @@ def look_extras(cfg):
             "cursor": _gs("org.gnome.desktop.interface.cursor-theme"),
             "cursor_size": _gs("org.gnome.desktop.interface.cursor-size"),
             "font": _gs("org.gnome.desktop.interface.font-name"),
+            "kde_icon": _kde_icons_now(),
         }
         os.makedirs(os.path.dirname(LOOK_STATE), exist_ok=True)
         with open(LOOK_STATE, "w", encoding="utf-8") as f:
@@ -896,7 +1022,9 @@ def look_extras(cfg):
         for icons in ("Win11-dark", "Win11", "We10X-black-dark", "Fluent-dark"):
             if _icon_theme_exists(icons):
                 _gs("org.gnome.desktop.interface.icon-theme", icons)
+                _gtk_ini_icons(icons)
                 _kde_icons(icons)
+                _restart_shell()
                 break
         for cur in ("Win10OS-cursors", "Win11-cursors"):
             if _icon_theme_exists(cur):
@@ -920,12 +1048,19 @@ def look_extras(cfg):
             b = {}
         if b.get("icon"):
             _gs("org.gnome.desktop.interface.icon-theme", b["icon"])
-            _kde_icons(b["icon"])
+            _gtk_ini_icons(b["icon"])
+        if b.get("kde_icon") or b.get("icon"):
+            _kde_icons(b.get("kde_icon") or b["icon"])
+            _restart_shell()
         if b.get("cursor"):
             _set_cursor(b["cursor"], b.get("cursor_size") or 24)
         if b.get("font"):
             _gs("org.gnome.desktop.interface.font-name", b["font"])
         os.remove(LOOK_STATE)
+
+    # erst nach dem Sichern oben, damit beim Verlassen die alten Symbole zurueckkommen
+    if platform == "windows":
+        _ensure_windows_icons()
 
 
 def sync(reload_hypr=True):

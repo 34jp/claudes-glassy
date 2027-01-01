@@ -161,7 +161,7 @@ try("shell", function()
     bind("CTRL + " .. M .. " + SHIFT + D", global("toggleLightDark"), { description = "Shell: Hell/Dunkel (nur Material You)" })
     bind(M .. " + SHIFT + R", sh(HOME .. "/.local/bin/glassy --reload"), { description = "Shell: Neu starten (wenn was haengt)" })
     bind("CTRL + " .. M .. " + R", sh("killall ydotool qs quickshell; " .. qs .. " &"))
-    bind(M .. " + I", sh("XDG_CURRENT_DESKTOP=gnome qs -p " .. HOME .. "/.config/quickshell/$qsConfig/settings.qml"),
+    bind(M .. " + I", sh("XDG_CURRENT_DESKTOP=gnome qs -p " .. HOME .. "/.config/quickshell/$qsConfig/" .. ((GLASSY_GEN or {}).platform == "windows" and "winsettings.qml" or "settings.qml")),
         { description = "Shell: Einstellungen (Glassy, Leiste, Theme ...)" })
 end)
 
@@ -216,7 +216,14 @@ try("window", function()
     bind(M .. " + SHIFT + P", hl.dsp.window.pin({ action = "toggle" }), { description = "Fenster: Anheften (auf allen Workspaces)" })
     bind(M .. " + P", hl.dsp.window.pseudo(), { description = "Fenster: Pseudo-Kachel" })
     bind(M .. " + J", hl.dsp.layout("togglesplit"), { description = "Fenster: Teilung drehen" })
-    bind("ALT + Tab", hl.dsp.window.cycle_next({ next = true }), { description = "Fenster: Naechstes Fenster" })
+    if PLATFORM == "windows" then
+        -- Alt halten + Tab: Fensterauswahl mit Vorschau, Loslassen wechselt (waffle/altTab)
+        bind("ALT + Tab", global("altTabNext"), { repeating = true, description = "Fenster: Naechstes Fenster" })
+        bind("ALT + SHIFT + Tab", global("altTabPrevious"), { repeating = true })
+        bind("ALT_L", global("altTabCommit"), { ignore_mods = true, transparent = true, non_consuming = true, release = true })
+    else
+        bind("ALT + Tab", hl.dsp.window.cycle_next({ next = true }), { description = "Fenster: Naechstes Fenster" })
+    end
     bind("ALT + F4", hl.dsp.window.close())
 end)
 

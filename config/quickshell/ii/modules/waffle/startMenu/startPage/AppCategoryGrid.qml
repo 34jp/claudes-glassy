@@ -279,7 +279,7 @@ Rectangle {
 
         onClicked: {
             GlobalStates.searchOpen = false;
-            desktopEntry.execute();
+            AppSearch.launch(desktopEntry);
         }
 
         contentItem: Item {
@@ -299,7 +299,7 @@ Rectangle {
         }
 
         WToolTip {
-            text: smallGridAppButton.desktopEntry.name
+            text: Looks.appName(smallGridAppButton.desktopEntry)
         }
 
         altAction: () => {

@@ -20,6 +20,7 @@ Singleton {
         "wps": "wps-office2019-kprometheus",
         "wpsoffice": "wps-office2019-kprometheus",
         "footclient": "foot",
+        "glassy-settings": "preferences-system",
     })
     property var regexSubstitutions: [
         {
@@ -40,6 +41,46 @@ Singleton {
         }
     ]
 
+    // claudes-glassy: Im Windows-Look heissen bekannte Programme wie ihr Windows-Gegenstueck (nur die Anzeige)
+    readonly property bool windowsLook: Config.options?.glassy?.platform === "windows"
+    readonly property var windowsNames: ({
+        "org.kde.dolphin": "File Explorer", "org.gnome.nautilus": "File Explorer", "thunar": "File Explorer", "nemo": "File Explorer",
+        "kitty": "Terminal", "foot": "Terminal", "org.kde.konsole": "Terminal", "alacritty": "Terminal",
+        "org.kde.ark": "7-Zip", "org.kde.spectacle": "Snipping Tool", "org.kde.plasma-systemmonitor": "Task Manager",
+        "org.kde.kate": "Notepad", "org.kde.kwrite": "Notepad", "org.xfce.mousepad": "Notepad", "mousepad": "Notepad",
+        "org.kde.kcalc": "Calculator", "org.gnome.calculator": "Calculator", "systemsettings": "Control Panel"
+    })
+    function windowsName(id) {
+        if (!root.windowsLook || !id) return "";
+        const name = root.windowsNames[String(id).replace(/\.desktop$/, "").toLowerCase()];
+        return name ? Translation.tr(name) : "";
+    }
+    function displayName(entry) {
+        return entry ? (root.windowsName(entry.id) || entry.name) : "";
+    }
+    // Programme starten. Spectacle braucht KDE Plasma und zeigt unter Hyprland nur eine Fehlermeldung,
+    // darum oeffnet sein Symbol das eingebaute Screenshot-Tool (kurz warten, bis das Menue zu ist).
+    function isSnip(entry) { return String(entry?.id ?? "").replace(/\.desktop$/, "") === "org.kde.spectacle"; }
+    function launch(entry) {
+        if (!entry) return;
+        if (root.isSnip(entry))
+            Quickshell.execDetached(["bash", "-c", "sleep 0.4; hyprctl dispatch 'hl.dsp.global(\"quickshell:regionScreenshot\")'"]);
+        else
+            entry.execute();
+    }
+    function actions(entry) { return entry && !root.isSnip(entry) ? [...entry.actions] : []; }
+
+    // Fenstertitel "Ordner - Dolphin" -> "Ordner - File Explorer"
+    function displayTitle(appId, title) {
+        const name = root.windowsName(appId);
+        const text = String(title ?? "");
+        if (!name) return text;
+        const own = [DesktopEntries.byId(appId)?.name, String(appId).split(".").pop()].filter(Boolean).map(n => n.toLowerCase());
+        if (own.includes(text.trim().toLowerCase())) return name;
+        const m = text.match(/^(.*) [\u2014\u2013-] ([^\u2014\u2013-]+)$/);
+        return m && own.includes(m[2].trim().toLowerCase()) ? `${m[1]} - ${name}` : text;
+    }
+
     // Deduped list to fix double icons
     readonly property list<DesktopEntry> list: Array.from(DesktopEntries.applications.values)
         .filter((app, index, self) => 
@@ -49,7 +90,7 @@ Singleton {
     )
     
     readonly property var preppedNames: list.map(a => ({
-        name: Fuzzy.prepare(`${a.name} `),
+        name: Fuzzy.prepare(`${a.name} ${root.windowsName(a.id)} `),   // beide Namen finden
         entry: a
     }))
 
@@ -58,11 +99,23 @@ Singleton {
         entry: a
     }))
 
-    function fuzzyQuery(search: string): var { // Idk why list<DesktopEntry> doesn't work
+    // Passt die Suche auf einen Windows-Namen, steht dieses Programm oben ("explorer" -> File Explorer)
+    function matchesWindowsName(entry, search) {
+        const q = search.trim().toLowerCase();
+        return q.length >= 3 && root.windowsName(entry?.id).toLowerCase().split(/\s+/).concat(root.windowsName(entry?.id).toLowerCase()).some(w => w.startsWith(q));
+    }
+    function fuzzyQuery(search: string): var {
+        const found = root.rawQuery(search);
+        if (!root.windowsLook) return found;
+        return [...found.filter(e => root.matchesWindowsName(e, search)), ...found.filter(e => !root.matchesWindowsName(e, search))];
+    }
+
+    function rawQuery(search: string): var { // Idk why list<DesktopEntry> doesn't work
         if (root.sloppySearch) {
             const results = list.map(obj => ({
                 entry: obj,
-                score: Levendist.computeScore(obj.name.toLowerCase(), search.toLowerCase())
+                score: Math.max(Levendist.computeScore(obj.name.toLowerCase(), search.toLowerCase()),
+                    Levendist.computeScore(root.windowsName(obj.id).toLowerCase(), search.toLowerCase()))
             })).filter(item => item.score > root.scoreThreshold)
                 .sort((a, b) => b.score - a.score)
             return results

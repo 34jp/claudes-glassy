@@ -3,6 +3,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 
@@ -174,6 +175,9 @@ Singleton {
         }
     }
 
+    // Namen wie in Windows (zentral in AppSearch, damit Suche und Taskleiste dasselbe zeigen)
+    function appName(entry) { return AppSearch.displayName(entry); }
+
     transition: QtObject {
         id: transition
 
@@ -181,15 +185,15 @@ Singleton {
 
         property QtObject easing: QtObject {
             property QtObject bezierCurve: QtObject {
-                readonly property list<real> easeInOut: [0.42,0.00,0.58,1.00,1,1]
-                readonly property list<real> easeIn: [0,1,1,1,1,1]
+                readonly property list<real> easeInOut: [0.55,0.55,0,1,1,1]
+                readonly property list<real> easeIn: [0,0,0,1,1,1]
                 readonly property list<real> easeOut: [1,0,1,1,1,1]
             }
         }
 
         property Component color: Component {
             ColorAnimation {
-                duration: 80
+                duration: 83
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeIn
             }
@@ -197,7 +201,7 @@ Singleton {
 
         property Component opacity: Component {
             NumberAnimation {
-                duration: 120
+                duration: 83
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeIn
             }
@@ -205,7 +209,7 @@ Singleton {
 
         property Component resize: Component { // TODO: better curve needed
             NumberAnimation {
-                duration: 200
+                duration: 250
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeIn
             }
@@ -221,7 +225,7 @@ Singleton {
 
         property Component exit: Component {
             NumberAnimation {
-                duration: 250
+                duration: 167
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: transition.easing.bezierCurve.easeOut
             }

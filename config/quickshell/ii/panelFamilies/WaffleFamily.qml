@@ -3,6 +3,7 @@ import Quickshell
 
 import qs.modules.common
 import qs.modules.waffle.actionCenter
+import qs.modules.waffle.altTab
 import qs.modules.waffle.background
 import qs.modules.waffle.bar
 import qs.modules.waffle.lock
@@ -43,6 +44,7 @@ Scope {
     PanelLoader { component: WaffleWidgets {} }     // claudes-glassy
     PanelLoader { component: WaffleClipboard {} }   // claudes-glassy
     PanelLoader { component: WaffleSnapPreview {} } // claudes-glassy
+    PanelLoader { component: WaffleAltTab {} }      // claudes-glassy
 
     PanelLoader { component: Cheatsheet {} }
     PanelLoader { component: OnScreenKeyboard {} }

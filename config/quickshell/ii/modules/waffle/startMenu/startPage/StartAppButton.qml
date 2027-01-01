@@ -15,8 +15,8 @@ WButton {
     id: root
     required property DesktopEntry desktopEntry
 
-    property bool pinnedStart: LauncherApps.isPinned(root.desktopEntry.id);
-    property bool pinnedTaskbar: TaskbarApps.isPinned(root.desktopEntry.id);
+    property bool pinnedStart: LauncherApps.isPinned(root.desktopEntry?.id);
+    property bool pinnedTaskbar: TaskbarApps.isPinned(root.desktopEntry?.id);
 
     implicitWidth: 96
     implicitHeight: 84
@@ -27,7 +27,7 @@ WButton {
         WAppIcon {
             Layout.topMargin: 12
             Layout.alignment: Qt.AlignHCenter
-            iconName: root.desktopEntry.icon
+            iconName: root.desktopEntry?.icon
             implicitSize: 34
             tryCustomIcon: false
         }
@@ -36,7 +36,7 @@ WButton {
             Layout.fillWidth: true
             Layout.leftMargin: 8
             Layout.rightMargin: 8
-            text: root.desktopEntry.name
+            text: Looks.appName(root.desktopEntry)
             wrapMode: Text.Wrap
             elide: Text.ElideRight
             maximumLineCount: 2
@@ -45,7 +45,7 @@ WButton {
         }
     }
     WToolTip {
-        text: root.desktopEntry.name
+        text: Looks.appName(root.desktopEntry)
     }
 
     altAction: () => {

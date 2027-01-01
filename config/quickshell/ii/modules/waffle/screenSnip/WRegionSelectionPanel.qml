@@ -42,7 +42,17 @@ PanelWindow {
 
     property var mediaType: WRegionSelectionPanel.MediaType.Image
     property var imageAction: WRegionSelectionPanel.ImageAction.Copy
+    property var videoAction: WRegionSelectionPanel.VideoAction.Record
     property var selectionMode: WRegionSelectionPanel.SelectionMode.Rect
+
+    // claudes-glassy: Monitor beim Oeffnen einmal festlegen. Ohne das wird der Standard-Monitor
+    // fotografiert, das Fenster erscheint aber auf dem Monitor, auf dem man gerade ist.
+    Component.onCompleted: {
+        const name = Hyprland.focusedMonitor?.name;
+        const target = Quickshell.screens.find(s => s.name === name);
+        if (target) root.screen = target;
+        screenshotProc.running = true;
+    }
 
     visible: false
     color: "transparent"
@@ -59,8 +69,13 @@ PanelWindow {
 
     // Hyprland stuff
     readonly property HyprlandMonitor hyprlandMonitor: Hyprland.monitorFor(screen)
-    readonly property real monitorScale: hyprlandMonitor.scale
-    readonly property var windows: [...HyprlandData.windowList].sort((a, b) => {
+    readonly property real monitorScale: hyprlandMonitor?.scale ?? 1
+    // Hyprland meldet Fenster ueber alle Monitore hinweg, hier zaehlt die Position auf diesem Monitor
+    readonly property real monitorX: hyprlandMonitor?.x ?? 0
+    readonly property real monitorY: hyprlandMonitor?.y ?? 0
+    readonly property var windows: HyprlandData.windowList.map(w => Object.assign({}, w, {
+        at: [w.at[0] - root.monitorX, w.at[1] - root.monitorY]
+    })).sort((a, b) => {
         // Sort floating=true windows before others
         if (a.floating === b.floating)
             return 0;
@@ -71,7 +86,7 @@ PanelWindow {
     property string screenshotPath: `${root.screenshotDir}/image-${screen.name}`
     TempScreenshotProcess {
         id: screenshotProc
-        running: true
+        running: false   // startet, sobald der Monitor feststeht
         screen: root.screen
         screenshotDir: root.screenshotDir
         screenshotPath: root.screenshotPath
@@ -144,7 +159,7 @@ PanelWindow {
 
             property bool isWindowSelection: root.selectionMode === WRegionSelectionPanel.SelectionMode.Window
             property var hoveredWindow: root.windows.find(w => {
-                const inCurrentWorkspace = w.workspace.id === HyprlandData.activeWorkspace.id;
+                const inCurrentWorkspace = w.workspace?.id === HyprlandData.activeWorkspace?.id;
                 const withinXRange = w.at[0] <= dragArea.mouseX && dragArea.mouseX <= w.at[0] + w.size[0];
                 const withinYRange = w.at[1] <= dragArea.mouseY && dragArea.mouseY <= w.at[1] + w.size[1];
                 return inCurrentWorkspace && withinXRange && withinYRange;
@@ -161,13 +176,17 @@ PanelWindow {
                 }
                 const screenshotDir = Config.options.screenSnip.savePath !== "" ? Config.options.screenSnip.savePath : "";
                 const screenshotAction = root.getScreenshotAction();
-                const command = ScreenshotAction.getCommand(dragArea.selectionX * root.monitorScale //
-                , dragArea.selectionY * root.monitorScale //
-                , dragArea.selectionWidth * root.monitorScale//
-                , dragArea.selectionHeight * root.monitorScale //
-                , root.screenshotPath //
-                , screenshotAction //
-                , screenshotDir); // yo wtf is this formatting qmlls do be funnie
+                // Aufnahme: Position ueber alle Monitore. Bild: Pixel im Foto dieses Monitors.
+                const recording = root.mediaType === WRegionSelectionPanel.MediaType.Video;
+                const scale = recording ? 1 : root.monitorScale;
+                const offsetX = recording ? root.monitorX : 0;
+                const offsetY = recording ? root.monitorY : 0;
+                const command = ScreenshotAction.getCommand(
+                    dragArea.selectionX * scale + offsetX,
+                    dragArea.selectionY * scale + offsetY,
+                    dragArea.selectionWidth * scale,
+                    dragArea.selectionHeight * scale,
+                    root.screenshotPath, screenshotAction, screenshotDir);
                 snipProc.command = command;
 
                 // Image post-processing

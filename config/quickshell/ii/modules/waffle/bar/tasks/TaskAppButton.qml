@@ -6,6 +6,7 @@ import qs.modules.common.functions
 import qs.modules.waffle.looks
 import qs.modules.waffle.bar
 import Quickshell
+import Quickshell.Hyprland
 
 AppButton {
     id: root
@@ -13,6 +14,15 @@ AppButton {
     required property var appEntry
     readonly property bool isSeparator: appEntry.appId === "SEPARATOR"
     property var desktopEntry: DesktopEntries.heuristicLookup(appEntry.appId)
+
+    // Aendert sich die App-Liste (Installation, Update), werden alle Eintraege neu erzeugt und der alte ist tot:
+    // neu nachschlagen, sonst fehlt der Name und ein Klick startet nichts
+    Connections {
+        target: DesktopEntries.applications
+        function onValuesChanged() {
+            if (!root.isSeparator) root.desktopEntry = DesktopEntries.heuristicLookup(root.appEntry.appId);
+        }
+    }
 
     Timer {
         // Retry looking up the desktop entry if it failed (e.g. database not loaded yet)
@@ -28,6 +38,35 @@ AppButton {
 
     property bool active: root.appEntry.toplevels.some(t => t.activated)
     property bool hasWindows: appEntry.toplevels.length > 0
+
+    // Symbol huepft beim Minimieren kurz nach unten, beim Zurueckholen nach oben
+    function isMinimized(t) { return (t?.HyprlandToplevel?.workspace?.name ?? "").includes("minimized"); }
+    function toggleWindow(top) {
+        const address = `0x${top.HyprlandToplevel?.address}`;
+        if (root.isMinimized(top)) { // activate() weckt versteckte Fenster nicht
+            Hyprland.dispatch(`hl.dsp.focus({window = "address:${address}"})`);
+        } else if (top.activated) { // Wie Windows: Klick auf das aktive Fenster minimiert es
+            Quickshell.execDetached(["hyprctl", "eval", `glassy_minimize("${address}")`]);
+        } else {
+            top.activate();
+        }
+    }
+    readonly property int minimizedCount: appEntry.toplevels.filter(t => root.isMinimized(t)).length
+    property int lastMinimizedCount: 0
+    onMinimizedCountChanged: {
+        if (minimizedCount !== lastMinimizedCount && appEntry.toplevels.length > 0) {
+            bounceAnim.distance = minimizedCount > lastMinimizedCount ? 5 : -5;
+            bounceAnim.restart();
+        }
+        lastMinimizedCount = minimizedCount;
+    }
+    SequentialAnimation {
+        id: bounceAnim
+        property real distance: 5
+        NumberAnimation { target: root; property: "iconShift"; to: bounceAnim.distance; duration: 167; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.85, 0, 0, 1, 1, 1] }
+        NumberAnimation { target: root; property: "iconShift"; to: -bounceAnim.distance * 0.3; duration: 167; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.85, 0, 0.75, 1, 1, 1] }
+        NumberAnimation { target: root; property: "iconShift"; to: 0; duration: 333; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.85, 0, 0, 1, 1, 1] }
+    }
 
     signal hoverPreviewRequested()
     signal hoverPreviewDismissed()
@@ -46,15 +85,16 @@ AppButton {
         if (root.multiple) {
             root.hoverPreviewRequested()
         } else if (root.appEntry.toplevels.length === 1) {
-            root.appEntry.toplevels[0].activate()
+            root.hoverPreviewDismissed()
+            root.toggleWindow(root.appEntry.toplevels[0])
         } else {
-            root.desktopEntry.execute()
+            AppSearch.launch(root.desktopEntry)
         }
     }
 
     middleClickAction: () => {
         if (root.desktopEntry) {
-            desktopEntry.execute()
+            AppSearch.launch(root.desktopEntry)
         }
     }
 
@@ -93,7 +133,7 @@ AppButton {
 
     BarToolTip {
         extraVisibleCondition: root.shouldShowTooltip && !root.hasWindows
-        text: desktopEntry ? desktopEntry.name : appEntry.appId
+        text: appEntry.appId === "glassy-settings" ? Translation.tr("Settings") : AppSearch.windowsName(appEntry.appId) || (desktopEntry ? Looks.appName(desktopEntry) : appEntry.appId)
     }
 
     BarMenu {
@@ -101,7 +141,7 @@ AppButton {
         noSmoothClosing: false // On the real thing this is always smooth
 
         model: [
-            ...((root.desktopEntry?.actions.length > 0) ? root.desktopEntry.actions.map(action =>({
+            ...((AppSearch.actions(root.desktopEntry).length > 0) ? AppSearch.actions(root.desktopEntry).map(action =>({
                 iconName: action.icon,
                 text: action.name,
                 action: () => {
@@ -110,11 +150,11 @@ AppButton {
             })).concat({ type: "separator" }) : []),
             {
                 iconName: root.iconName,
-                text: root.desktopEntry ? root.desktopEntry.name : StringUtils.toTitleCase(appEntry.appId),
+                text: root.appEntry.appId === "glassy-settings" ? Translation.tr("Settings") : AppSearch.windowsName(root.appEntry.appId) || (root.desktopEntry ? Looks.appName(root.desktopEntry) : StringUtils.toTitleCase(appEntry.appId)),
                 monochromeIcon: false,
                 action: () => {
                     if (root.desktopEntry) {
-                        root.desktopEntry.execute()
+                        AppSearch.launch(root.desktopEntry)
                     }
                 }
             },

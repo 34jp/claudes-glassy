@@ -24,6 +24,7 @@
 #    glassy --idle [on|off]  automatisch sperren + Bildschirm aus (hypridle) an/aus
 #    glassy --perf        Performance-Modus an/aus (weniger Blur/Schatten)
 #    glassy --platform    Look: linux | windows | mac (Tastenkuerzel + Tastensymbole)
+#    glassy --plugins     Titelleisten-Plugin (Windows-/Mac-Knoepfe) neu bauen
 #    glassy --logs        Log der Shell (Quickshell) anzeigen
 #    glassy --fix-venv    Python-Umgebung neu bauen (wenn Material You nicht geht)
 #    glassy --deploy      (Vitra) Paket in dein ~/.config uebernehmen (macht vtx sonst von selbst)
@@ -37,7 +38,7 @@
 # ==================================================================
 set -uo pipefail
 
-REPO_URL="https://github.com/femboyss/claudes-glassy"
+REPO_URL="https://github.com/34jp/claudes-glassy"
 DEST="$HOME/.local/share/claudes-glassy"
 GIT_DEST="$DEST"   # Repo-Kopie fuer --debug (auch wenn glassy als Paket kommt)
 CHANNEL_FILE="$HOME/.local/state/claudes-glassy/channel"
@@ -375,6 +376,8 @@ idle_set() {
     fi
 }
 
+build_plugins() { bash "$HOME/.config/quickshell/ii/scripts/build_hyprbars.sh"; }
+
 # Look: Linux / Windows / Mac (Tastenkuerzel + Tastensymbole im Spickzettel)
 set_platform() {
     local p="${1:-}"
@@ -393,6 +396,7 @@ set_platform() {
     jq --arg p "$p" --arg k "$key" --argjson m "$mac" \
        '.glassy.platform = $p | .cheatsheet.superKey = $k | .cheatsheet.useMacSymbol = $m | .panelFamily = (if $p == "windows" then "waffle" elif $p == "mac" then "mac" else "ii" end)' \
        "$SHELL_CONFIG" > "$tmp" && mv "$tmp" "$SHELL_CONFIG"
+    [ "$p" = linux ] || build_plugins || c_err "Titelleisten konnten nicht gebaut werden"
     python3 "$THEME_PY" sync
     local layout="appmenu:close"
     [ "$p" = windows ] && layout=":minimize,maximize,close"
@@ -429,6 +433,7 @@ case "${1:---help}" in
                           if [ $# -eq 0 ]; then python3 "$THEME_PY" list
                           else python3 "$THEME_PY" apply "$1"; fi ;;
     --perf|perf)          toggle_perf ;;
+    --plugins|plugins)    build_plugins && c_ok "Titelleisten-Plugin ist aktuell" && reload_all ;;
     --platform|platform|--look) set_platform "${2:-}" ;;
     --idle|idle)          shift; idle_set "${1:-}" ;;
     --idle-start)         idle_start ;;

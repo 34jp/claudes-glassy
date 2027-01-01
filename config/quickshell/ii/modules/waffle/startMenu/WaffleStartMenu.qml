@@ -11,6 +11,14 @@ import qs.modules.common.widgets
 Scope {
     id: root
 
+    // claudes-glassy: Das Menue bleibt fertig gebaut im Speicher. Frueher wurde es bei jedem Oeffnen
+    // neu erzeugt, waehrend die Animation schon lief (~150 ms bis zum ersten Bild).
+    Timer { // kurz nach dem Start der Shell vorbauen
+        running: true
+        interval: 2500
+        onTriggered: panelLoader.active = true
+    }
+
     Connections {
         target: GlobalStates
 
@@ -18,19 +26,37 @@ Scope {
             if (GlobalStates.searchOpen) {
                 LauncherSearch.query = "";
                 panelLoader.active = true;
+                panelLoader.item.open();
+            } else {
+                panelLoader.item?.close();
             }
         }
     }
 
     Loader {
         id: panelLoader
-        active: GlobalStates.searchOpen
+        active: false
         sourceComponent: PanelWindow {
             id: panelWindow
+            visible: false
             exclusiveZone: 0
             WlrLayershell.namespace: "quickshell:wStartMenu"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             color: "transparent"
+
+            function open() {
+                if (!panelWindow.visible) {
+                    const name = Hyprland.focusedMonitor?.name;
+                    const target = Quickshell.screens.find(s => s.name === name);
+                    if (target) panelWindow.screen = target;
+                    content.prepare();
+                    panelWindow.visible = true;
+                }
+                content.open();
+            }
+            function close() {
+                if (panelWindow.visible) content.close();
+            }
 
             anchors {
                 bottom: Config.options.waffles.bar.bottom
@@ -43,28 +69,22 @@ Scope {
 
             HyprlandFocusGrab {
                 id: focusGrab
-                active: true
+                active: panelWindow.visible
                 windows: [panelWindow]
-                onCleared: content.close()
-            }
-
-            Connections {
-                target: GlobalStates
-                function onSearchOpenChanged() {
-                    if (!GlobalStates.searchOpen)
-                        content.close();
-                }
+                onCleared: panelWindow.close()
             }
 
             StartMenuContent {
                 id: content
                 anchors.fill: parent
                 focus: true
+                openOnLoad: false
 
                 onClosed: {
                     GlobalStates.searchOpen = false;
-                    panelLoader.active = false;
+                    panelWindow.visible = false;
                     LauncherSearch.query = "";
+                    content.rebuildLater();
                 }
             }
         }

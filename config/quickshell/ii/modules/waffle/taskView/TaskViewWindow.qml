@@ -104,7 +104,7 @@ WMouseAreaButton {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 elide: Text.ElideRight
-                text: root.hyprlandClient?.title ?? ""
+                text: AppSearch.displayTitle(root.hyprlandClient?.class, root.hyprlandClient?.title)
             }
             CloseButton {
                 implicitWidth: 38

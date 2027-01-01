@@ -39,4 +39,24 @@ anim({ leaf = "fadeLayersOut",    enabled = true, speed = 2.7, bezier = "menu_ac
 anim({ leaf = "workspaces",       enabled = true, speed = 5,  bezier = "overshot", style = "slidefade 15%" })
 anim({ leaf = "specialWorkspace", enabled = true, speed = 5,  bezier = "wind", style = "slidefadevert 20%" })
 
+-- Windows-Look: Zeiten und Kurven aus Microsofts Vorgaben fuer Windows 11
+-- https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/motion
+if G.platform == "windows" then
+    curve("winEnter", { type = "bezier", points = { {0, 0},       {0, 1} } })
+    curve("winMove",  { type = "bezier", points = { {0.55, 0.55}, {0, 1} } })
+    anim({ leaf = "windows",          enabled = true, speed = 2.5,  bezier = "winMove" })
+    anim({ leaf = "windowsIn",        enabled = true, speed = 2.5,  bezier = "winEnter", style = "popin 90%" })
+    anim({ leaf = "windowsOut",       enabled = true, speed = 1.67, bezier = "winEnter", style = "popin 90%" })
+    anim({ leaf = "windowsMove",      enabled = true, speed = 2.5,  bezier = "winMove" })
+    anim({ leaf = "border",           enabled = true, speed = 0.83, bezier = "linear" })
+    anim({ leaf = "fade",             enabled = true, speed = 1.67, bezier = "linear" })
+    -- Startmenue, Schnelleinstellungen usw. gleiten selbst aus der Taskleiste, hier nur weich ein-/ausblenden
+    anim({ leaf = "layersIn",         enabled = true, speed = 0.83, bezier = "linear", style = "fade" })
+    anim({ leaf = "layersOut",        enabled = true, speed = 0.83, bezier = "linear", style = "fade" })
+    anim({ leaf = "fadeLayersIn",     enabled = true, speed = 0.83, bezier = "linear" })
+    anim({ leaf = "fadeLayersOut",    enabled = true, speed = 0.83, bezier = "linear" })
+    anim({ leaf = "workspaces",       enabled = true, speed = 3.33, bezier = "winMove", style = "slide" })
+    anim({ leaf = "specialWorkspace", enabled = true, speed = 1.67, bezier = "winEnter", style = "fade" })
+end
+
 if #errors > 0 then glassy_notify("animations: " .. table.concat(errors, " | ")) end
