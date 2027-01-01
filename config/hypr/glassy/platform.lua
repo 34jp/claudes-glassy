@@ -103,7 +103,7 @@ if BARS then
     -- Apps, die eigene Fensterknoepfe zeichnen (und Spiele), bekommen keine zweite Leiste
     try("no_bar", function()
         for _, class in ipairs({ "firefox.*", "org\\.mozilla\\..*", "steam", "steam_app_.*", "discord", "vesktop", "equibop",
-                                 "com\\.anthropic\\.Claude" }) do
+                                 "com\\.anthropic\\.Claude", "rustdesk" }) do
             hl.window_rule({ match = { class = "^(" .. class .. ")$" }, ["hyprbars:no_bar"] = true })
         end
     end)
