@@ -696,6 +696,7 @@ def apply(name, reload_hypr=True):
         deep_set(cfg, ["appearance", "wallpaperTheming", "enableTerminal"], True)
         deep_set(cfg, ["glassy", "mikuWallpaperOnStart"], False)
         deep_set(cfg, ["glassy", "alyaWallpaperOnStart"], False)
+        deep_set(cfg, ["glassy", "themeWallOnStart"], False)
         bg_t, content_t = glass_levels(0.9)
         deep_set(cfg, ["appearance", "transparency", "backgroundTransparency"], bg_t)
         deep_set(cfg, ["appearance", "transparency", "contentTransparency"], content_t)
@@ -757,6 +758,12 @@ def apply(name, reload_hypr=True):
             deep_set(cfg, ["background", "wallpaperPath"], alya_wall)
         # kein lokales Alya-Bild vorhanden -> echte Alya-Wallpapers von wallhaven holen
         alya_fetch = not alya_wall and "alya" not in os.path.basename(cur_wall).lower()
+    # Lilith / Femme Soule / Mita: eigenes Wallpaper beim Umschalten und bei jedem Start
+    theme_fetch = name in ("lilith", "femme", "mita") and previous != name
+    if name not in ("lilith", "femme", "mita"):
+        deep_set(cfg, ["glassy", "themeWallOnStart"], False)
+    elif theme_fetch:
+        deep_set(cfg, ["glassy", "themeWallOnStart"], True)
     colors = m3_from_palette(t)
     term = term_from_palette(t)
 
@@ -803,6 +810,11 @@ def apply(name, reload_hypr=True):
         alya = os.path.join(SCRIPT_DIR, "random", "random_alya_wall.sh")
         if os.path.exists(alya):
             subprocess.Popen(["bash", alya], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+    if theme_fetch:
+        wall = os.path.join(SCRIPT_DIR, "random", "random_theme_wall.sh")
+        if os.path.exists(wall):
+            subprocess.Popen(["bash", wall], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              start_new_session=True)
     print(f"Theme: {t['label']}")
     return 0

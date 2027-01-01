@@ -24,6 +24,7 @@ in `vendor/ii-upstream-commit`) and puts the glassy look and fixes on top:
 | **Right sidebar** (SUPER+A / SUPER+N) | Notifications, quick toggles (Wi-Fi, Bluetooth, night light, game mode ...), calendar, to-do, timer |
 | **Themes** (SUPER+I -> Glassy) | Tokyo Night, Catppuccin Mocha, Full glass, See-through, Nord, Gruvbox, Rose Pine, Dracula, **Hatsune Miku**, **Alya** (uses an Alya wallpaper from your Pictures folder if there is one), **Lilith** (The NOexistenceN of you AND me), **Femme Soule** (Drunken Goddess Reflux), **Mita** (MiSide), Black/White, Everforest, Kanagawa, One Dark, Ayu Mirage, Vesper, Synthwave '84, Iceberg, Monokai, **Material You** (colors from the wallpaper) |
 | **Miku wallpapers** (SUPER+I -> Glassy) | Optional: a new random Hatsune Miku wallpaper from wallhaven.cc on every start, SFW only, in exactly your screen resolution (no up- or downscaling). Turned on automatically with the Miku theme |
+| **Theme wallpapers** (`glassy --theme-wall`) | Lilith, Femme Soule and Mita fetch a matching wallpaper when selected and on every start. Mita and Femme Soule from wallhaven.cc (SFW), Lilith from the Steam store screenshots |
 | **Two styles** (CTRL+SUPER+P) | Glassy (illogical-impulse) or Windows 11 (taskbar + start menu at the bottom) |
 | **Lock screen, session menu, OSD, media controls, screen snip, OCR, recording** | From the shell |
 
@@ -194,6 +195,9 @@ Quickshell-Shell von illogical-impulse (liegt in `config/quickshell/ii`) mit Gla
   Hatsune-Miku-Wallpaper von wallhaven.cc (nur SFW), exakt in deiner Bildschirm-Aufloesung, kein
   Hoch- oder Runterskalieren. Geht beim Miku-Theme automatisch an. Befehle: `glassy --miku-wall`
   (jetzt ein neues), `glassy --miku-start` (an/aus), `glassy --miku-res 1920x1080` (Aufloesung festlegen)
+- **Theme-Wallpaper (`glassy --theme-wall`):** Lilith, Femme Soule und Mita holen beim Auswaehlen und bei
+  jedem Start ein passendes Wallpaper. Mita und Femme Soule von wallhaven.cc (SFW), Lilith aus den
+  Screenshots der Steam-Seite.
 - **Zwei Stile (Strg+Super+P):** Glassy oder Windows 11 (Taskleiste + Startmenue unten)
 - Sperrbildschirm, Sitzungsmenue, Lautstaerke-Anzeige, Mediensteuerung, Screenshot mit
   Fenster-Erkennung, Texterkennung (OCR), Bildschirmaufnahme

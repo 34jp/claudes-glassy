@@ -188,6 +188,25 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: ["lilith", "femme", "mita"].includes(Config.options.glassy.theme)
+            title: Translation.tr("Theme wallpaper")
+
+            ConfigSwitch {
+                buttonIcon: "wallpaper_slideshow"
+                text: Translation.tr("New theme wallpaper on every start")
+                checked: Config.options.glassy.themeWallOnStart
+                onCheckedChanged: Config.options.glassy.themeWallOnStart = checked
+            }
+
+            RippleButtonWithIcon {
+                Layout.fillWidth: true
+                materialIcon: "shuffle"
+                mainText: Translation.tr("New theme wallpaper now")
+                onClicked: Quickshell.execDetached([page.glassyBin, "--theme-wall"])
+            }
+        }
+
+        ContentSubsection {
             visible: Config.options.glassy.theme === "alya"
             title: Translation.tr("Alya wallpaper")
 

@@ -86,6 +86,8 @@ Singleton {
                 property bool mikuWallpaperOnStart: false // bei jedem Hyprland-Start neues Miku-Wallpaper (wallhaven.cc)
                 property string mikuResolution: "auto" // "auto" = groesster Monitor, sonst z.B. "1920x1080"
                 property int mikuKeep: 15 // so viele alte Miku-Wallpaper behalten
+                property bool themeWallOnStart: false // Lilith/Femme/Mita: neues Wallpaper bei jedem Start
+                property int themeWallKeep: 15
                 property bool alyaWallpaperOnStart: false // bei jedem Hyprland-Start neues Alya-Wallpaper (wallhaven.cc)
                 property string alyaResolution: "auto" // "auto" = groesster Monitor, sonst z.B. "1920x1080"
                 property int alyaKeep: 15 // so viele alte Alya-Wallpaper behalten
