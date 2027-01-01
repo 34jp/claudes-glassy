@@ -249,7 +249,7 @@ Singleton {
                 verb: Translation.tr("Open"),
                 execute: () => {
                     if (!entry.runInTerminal)
-                        entry.execute();
+                        AppSearch.launch(entry);
                     else {
                         // Probably needs more proper escaping, but this will do for now
                         Quickshell.execDetached(["bash", '-c', `${Config.options.apps.terminal} -e '${StringUtils.shellSingleQuoteEscape(entry.command.join(' '))}'`]);
@@ -259,7 +259,7 @@ Singleton {
                 runInTerminal: entry.runInTerminal,
                 genericName: entry.genericName,
                 keywords: entry.keywords,
-                actions: entry.actions.map(action => {
+                actions: AppSearch.actions(entry).map(action => {
                     return resultComp.createObject(null, {
                         name: action.name,
                         iconName: action.icon,

@@ -58,6 +58,18 @@ Singleton {
     function displayName(entry) {
         return entry ? (root.windowsName(entry.id) || entry.name) : "";
     }
+    // Programme starten. Spectacle braucht KDE Plasma und zeigt unter Hyprland nur eine Fehlermeldung,
+    // darum oeffnet sein Symbol das eingebaute Screenshot-Tool (kurz warten, bis das Menue zu ist).
+    function isSnip(entry) { return String(entry?.id ?? "").replace(/\.desktop$/, "") === "org.kde.spectacle"; }
+    function launch(entry) {
+        if (!entry) return;
+        if (root.isSnip(entry))
+            Quickshell.execDetached(["bash", "-c", "sleep 0.4; hyprctl dispatch 'hl.dsp.global(\"quickshell:regionScreenshot\")'"]);
+        else
+            entry.execute();
+    }
+    function actions(entry) { return entry && !root.isSnip(entry) ? [...entry.actions] : []; }
+
     // Fenstertitel "Ordner - Dolphin" -> "Ordner - File Explorer"
     function displayTitle(appId, title) {
         const name = root.windowsName(appId);

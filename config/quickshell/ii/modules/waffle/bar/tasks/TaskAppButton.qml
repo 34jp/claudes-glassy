@@ -79,13 +79,13 @@ AppButton {
             root.hoverPreviewDismissed()
             root.toggleWindow(root.appEntry.toplevels[0])
         } else {
-            root.desktopEntry.execute()
+            AppSearch.launch(root.desktopEntry)
         }
     }
 
     middleClickAction: () => {
         if (root.desktopEntry) {
-            desktopEntry.execute()
+            AppSearch.launch(root.desktopEntry)
         }
     }
 
@@ -132,7 +132,7 @@ AppButton {
         noSmoothClosing: false // On the real thing this is always smooth
 
         model: [
-            ...((root.desktopEntry?.actions.length > 0) ? root.desktopEntry.actions.map(action =>({
+            ...((AppSearch.actions(root.desktopEntry).length > 0) ? AppSearch.actions(root.desktopEntry).map(action =>({
                 iconName: action.icon,
                 text: action.name,
                 action: () => {
@@ -145,7 +145,7 @@ AppButton {
                 monochromeIcon: false,
                 action: () => {
                     if (root.desktopEntry) {
-                        root.desktopEntry.execute()
+                        AppSearch.launch(root.desktopEntry)
                     }
                 }
             },

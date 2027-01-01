@@ -411,7 +411,7 @@ ApplicationWindow {
                         appIcon: modelData.icon
                         title: modelData.name
                         subtitle: modelData.genericName ?? ""
-                        Btn { text: Translation.tr("Open"); onClicked: modelData.execute() }
+                        Btn { text: Translation.tr("Open"); onClicked: AppSearch.launch(modelData) }
                     }
                 }
 

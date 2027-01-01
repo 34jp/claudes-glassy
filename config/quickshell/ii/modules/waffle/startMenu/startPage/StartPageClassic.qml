@@ -79,7 +79,7 @@ WPanelPageColumn {
                             desktopEntry: modelData
                             onClicked: {
                                 GlobalStates.searchOpen = false;
-                                desktopEntry.execute();
+                                AppSearch.launch(desktopEntry);
                             }
                         }
                     }
@@ -167,7 +167,7 @@ WPanelPageColumn {
                         color: hovered ? Looks.colors.bg2Hover : "transparent"
                         onClicked: {
                             GlobalStates.searchOpen = false;
-                            row.modelData.entry.execute();
+                            AppSearch.launch(row.modelData.entry);
                         }
                         contentItem: RowLayout {
                             spacing: 12
