@@ -44,6 +44,49 @@ function glassy_show_desktop() end
 function glassy_minimize_all() end
 function glassy_restore_all() end
 
+-- Wechsel zwischen den Looks: offene Fenster mitnehmen
+--   zu Windows/Mac: gekachelte Fenster werden frei, zu Linux: wieder gekachelt
+--   minimierte Fenster kommen zurueck (Linux hat keine Taskleiste, die sie holen koennte)
+-- (als Datei gemerkt: beim Neuladen der Config faengt Lua von vorne an)
+local STATE = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/glassy-platform-" .. (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "0")
+local previous
+do
+    local f = io.open(STATE, "r")
+    if f then previous = f:read("l"); f:close() end
+    f = io.open(STATE, "w")
+    if f then f:write(PLATFORM); f:close() end
+end
+if previous and previous ~= PLATFORM then
+    try("switch", function()
+        local free = PLATFORM ~= "linux"
+        local count = 0
+        for _, w in ipairs(hl.get_windows()) do
+            if not free and w.workspace and tostring(w.workspace.name or ""):find("minimized") then
+                local m = hl.get_active_monitor()
+                local ws = m and m.active_workspace
+                if ws then hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false, window = w })) end
+            end
+            local full = w.fullscreen or 0   -- 1 = maximiert, 2 = echtes Vollbild (Spiele: nicht anfassen)
+            if full == 1 and not free then
+                hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = w }))
+            end
+            if (w.floating or false) ~= free and full ~= 2 and not w.pinned then
+                hl.dispatch(hl.dsp.window.float({ action = free and "enable" or "disable", window = w }))
+                -- frei gewordene Fenster versetzt anordnen, sonst liegt die Titelleiste ueber dem Bildschirmrand
+                local m = w.monitor
+                if free and full == 0 and m and m.size then
+                    local mw, mh = m.size.width / (m.scale or 1), m.size.height / (m.scale or 1)
+                    local step = (count % 6) * 36
+                    count = count + 1
+                    hl.dispatch(hl.dsp.window.resize({ x = math.floor(mw * 0.6), y = math.floor(mh * 0.62), window = w }))
+                    hl.dispatch(hl.dsp.window.move({ x = math.floor(m.position.x + mw * 0.14 + step), y = math.floor(m.position.y + mh * 0.12 + step), window = w }))
+                end
+            end
+        end
+        if not free then GLASSY_MIN = {} end
+    end)
+end
+
 if PLATFORM ~= "windows" and PLATFORM ~= "mac" then
     -- hyprbars wird hier nicht geladen -> Hyprland entlaedt es selbst
     if #errors > 0 then glassy_notify("platform: " .. table.concat(errors, " | ")) end
@@ -55,6 +98,8 @@ end
 -------------------------------------------------
 try("look", function()
     if PLATFORM == "windows" then
+        -- Wie Windows: Fenster werden erst durch Klicken aktiv, nicht schon durch Drueberfahren
+        hl.config({ input = { follow_mouse = 2 } })
         hl.config({ cursor = { no_warps = true } })   -- Windows laesst den Mauszeiger beim Fensterwechsel in Ruhe
         hl.config({ general = {
             gaps_in = 0, gaps_out = 0, border_size = 1,
@@ -195,6 +240,19 @@ end
 
 local function to_minimized() glassy_minimize() end
 
+-- Alt+Tab: Fenster holen (auch minimiert / auf anderem Workspace), nach vorne und aktiv
+function glassy_switch_to(addr)
+    local w = hl.get_window("address:" .. addr)
+    if not w then return end
+    if tostring(w.workspace and w.workspace.name or ""):find("minimized") then
+        local m = hl.get_active_monitor()
+        local ws = m and m.active_workspace
+        if ws then glassy_unminimize(w, ws.id, true) end
+    end
+    hl.dispatch(hl.dsp.focus({ window = w }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = w }))
+end
+
 try("events", function()
     -- App will sich selbst minimieren (z. B. eigener Knopf in Firefox)
     table.insert(GLASSY_PLATFORM_SUBS, hl.on("window.minimize", function(w) glassy_minimize(w and w.address) end))
@@ -208,6 +266,32 @@ try("events", function()
         glassy_unminimize(w, ws.id, true)
     end))
 end)
+
+-- Titelleiste: "Ordner - Dolphin" heisst wie in Windows "Ordner - File Explorer"
+if BARS and PLATFORM == "windows" then
+    local names = {
+        ["org.kde.dolphin"] = { "Dolphin", "File Explorer" }, ["org.kde.konsole"] = { "Konsole", "Terminal" },
+        ["org.kde.kate"] = { "Kate", "Notepad" }, ["org.kde.kwrite"] = { "KWrite", "Notepad" },
+        ["org.xfce.mousepad"] = { "Mousepad", "Notepad" }, ["org.kde.kcalc"] = { "KCalc", "Calculator" },
+        ["org.kde.ark"] = { "Ark", "7-Zip" }, ["org.kde.spectacle"] = { "Spectacle", "Snipping Tool" }, ["kitty"] = { "kitty", "Terminal" },
+    }
+    local function retitle(w)
+        local n = w and names[w.class or ""]
+        if not n then return end
+        local title = tostring(w.title or "")
+        local new = title == n[1] and n[2] or nil
+        for _, dash in ipairs({ " \226\128\148 ", " \226\128\147 ", " - " }) do
+            local tail = dash .. n[1]
+            if #title > #tail and title:sub(-#tail) == tail then new = title:sub(1, -#tail - 1) .. " - " .. n[2] end
+        end
+        pcall(hl.plugin.hyprbars.set_title, w, new)
+    end
+    try("titles", function()
+        table.insert(GLASSY_PLATFORM_SUBS, hl.on("window.title", retitle))
+        table.insert(GLASSY_PLATFORM_SUBS, hl.on("window.open", retitle))
+        for _, w in ipairs(hl.get_windows()) do retitle(w) end
+    end)
+end
 
 -------------------------------------------------
 -- Win+Pfeile wie bei Windows

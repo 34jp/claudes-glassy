@@ -124,7 +124,7 @@ AppButton {
 
     BarToolTip {
         extraVisibleCondition: root.shouldShowTooltip && !root.hasWindows
-        text: appEntry.appId === "glassy-settings" ? Translation.tr("Settings") : desktopEntry ? Looks.appName(desktopEntry) : appEntry.appId
+        text: appEntry.appId === "glassy-settings" ? Translation.tr("Settings") : AppSearch.windowsName(appEntry.appId) || (desktopEntry ? Looks.appName(desktopEntry) : appEntry.appId)
     }
 
     BarMenu {
@@ -141,7 +141,7 @@ AppButton {
             })).concat({ type: "separator" }) : []),
             {
                 iconName: root.iconName,
-                text: root.appEntry.appId === "glassy-settings" ? Translation.tr("Settings") : root.desktopEntry ? Looks.appName(root.desktopEntry) : StringUtils.toTitleCase(appEntry.appId),
+                text: root.appEntry.appId === "glassy-settings" ? Translation.tr("Settings") : AppSearch.windowsName(root.appEntry.appId) || (root.desktopEntry ? Looks.appName(root.desktopEntry) : StringUtils.toTitleCase(appEntry.appId)),
                 monochromeIcon: false,
                 action: () => {
                     if (root.desktopEntry) {

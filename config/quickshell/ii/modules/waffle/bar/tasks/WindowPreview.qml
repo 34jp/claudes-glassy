@@ -47,7 +47,7 @@ Button {
                 id: appIcon
                 Layout.leftMargin: Looks.radius.large - root.padding + 2
                 Layout.alignment: Qt.AlignVCenter
-                iconName: AppSearch.guessIcon(root.toplevel.appId)
+                iconName: AppSearch.guessIcon(root.toplevel?.appId ?? "")
                 implicitSize: 16
             }
 
@@ -59,7 +59,7 @@ Button {
                 WText {
                     id: appTitleText
                     anchors.fill: parent
-                    text: root.toplevel.title
+                    text: AppSearch.displayTitle(root.toplevel?.appId, root.toplevel?.title)
                     elide: Text.ElideRight
                     font.pixelSize: Looks.font.pixelSize.large
                     font.weight: Looks.font.weight.thin

@@ -243,7 +243,7 @@ Singleton {
             return resultComp.createObject(null, {
                 type: Translation.tr("App"),
                 id: entry.id,
-                name: entry.name,
+                name: AppSearch.displayName(entry),
                 iconName: entry.icon,
                 iconType: LauncherSearchResult.IconType.System,
                 verb: Translation.tr("Open"),
@@ -325,7 +325,7 @@ Singleton {
 
         //////// Prioritized by prefix /////////
         let result = [];
-        const startsWithNumber = /^\d/.test(root.query);
+        const startsWithNumber = /^\d/.test(root.query) && !AppSearch.list.some(e => AppSearch.matchesWindowsName(e, root.query)); // "7-Zip" ist keine Rechnung
         const startsWithMathPrefix = root.query.startsWith(Config.options.search.prefix.math);
         const startsWithShellCommandPrefix = root.query.startsWith(Config.options.search.prefix.shellCommand);
         const startsWithWebSearchPrefix = root.query.startsWith(Config.options.search.prefix.webSearch);

@@ -175,19 +175,8 @@ Singleton {
         }
     }
 
-    // Bekannte Programme heissen im Windows-Look wie ihr Windows-Gegenstueck (nur die Anzeige)
-    readonly property var windowsNames: ({
-        "org.kde.dolphin": "File Explorer", "org.gnome.nautilus": "File Explorer", "thunar": "File Explorer",
-        "kitty": "Terminal", "foot": "Terminal", "org.kde.konsole": "Terminal",
-        "org.kde.spectacle": "Snipping Tool", "org.kde.plasma-systemmonitor": "Task Manager",
-        "org.kde.kate": "Notepad", "org.kde.kwrite": "Notepad", "org.xfce.mousepad": "Notepad",
-        "org.kde.kcalc": "Calculator", "org.gnome.calculator": "Calculator", "systemsettings": "Control Panel"
-    })
-    function appName(entry) {
-        if (!entry) return "";
-        const name = root.windowsNames[String(entry.id ?? "").replace(/\.desktop$/, "").toLowerCase()];
-        return name ? Translation.tr(name) : entry.name;
-    }
+    // Namen wie in Windows (zentral in AppSearch, damit Suche und Taskleiste dasselbe zeigen)
+    function appName(entry) { return AppSearch.displayName(entry); }
 
     transition: QtObject {
         id: transition

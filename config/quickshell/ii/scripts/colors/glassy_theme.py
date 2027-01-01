@@ -929,9 +929,40 @@ def _set_cursor(theme, size):
         subprocess.run(["hyprctl", "setcursor", theme, str(size)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def _kde_icons_now():
+    r = subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
 def _kde_icons(theme):
     subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", theme],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # offenen KDE-Programmen Bescheid geben, sonst sehen sie den Wechsel erst nach einem Neustart
+    for group in range(6):
+        subprocess.run(["dbus-send", "--session", "--type=signal", "/KIconLoader",
+                        "org.kde.KIconLoader.iconChanged", f"int32:{group}"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _restart_shell():
+    """Die Shell merkt sich geladene Symbole: nach einem Icon-Wechsel einmal neu starten (falls sie laeuft)."""
+    script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "restart_shell.sh")
+    subprocess.Popen(["bash", script, "0.6"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def _gtk_ini_icons(theme):
+    for v in ("gtk-3.0", "gtk-4.0"):
+        path = os.path.join(XDG_CONFIG, v, "settings.ini")
+        try:
+            with open(path, encoding="utf-8") as f:
+                old = f.read()
+        except OSError:
+            continue
+        new = re.sub(r"(?m)^gtk-icon-theme-name=.*$", lambda _: "gtk-icon-theme-name=" + theme, old)
+        if new != old:
+            write(path, new)
 
 
 def look_extras(cfg):
@@ -959,6 +990,7 @@ def look_extras(cfg):
             "cursor": _gs("org.gnome.desktop.interface.cursor-theme"),
             "cursor_size": _gs("org.gnome.desktop.interface.cursor-size"),
             "font": _gs("org.gnome.desktop.interface.font-name"),
+            "kde_icon": _kde_icons_now(),
         }
         os.makedirs(os.path.dirname(LOOK_STATE), exist_ok=True)
         with open(LOOK_STATE, "w", encoding="utf-8") as f:
@@ -966,7 +998,9 @@ def look_extras(cfg):
         for icons in ("Win11-dark", "Win11", "We10X-black-dark", "Fluent-dark"):
             if _icon_theme_exists(icons):
                 _gs("org.gnome.desktop.interface.icon-theme", icons)
+                _gtk_ini_icons(icons)
                 _kde_icons(icons)
+                _restart_shell()
                 break
         for cur in ("Win10OS-cursors", "Win11-cursors"):
             if _icon_theme_exists(cur):
@@ -990,7 +1024,10 @@ def look_extras(cfg):
             b = {}
         if b.get("icon"):
             _gs("org.gnome.desktop.interface.icon-theme", b["icon"])
-            _kde_icons(b["icon"])
+            _gtk_ini_icons(b["icon"])
+        if b.get("kde_icon") or b.get("icon"):
+            _kde_icons(b.get("kde_icon") or b["icon"])
+            _restart_shell()
         if b.get("cursor"):
             _set_cursor(b["cursor"], b.get("cursor_size") or 24)
         if b.get("font"):

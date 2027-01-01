@@ -216,7 +216,14 @@ try("window", function()
     bind(M .. " + SHIFT + P", hl.dsp.window.pin({ action = "toggle" }), { description = "Fenster: Anheften (auf allen Workspaces)" })
     bind(M .. " + P", hl.dsp.window.pseudo(), { description = "Fenster: Pseudo-Kachel" })
     bind(M .. " + J", hl.dsp.layout("togglesplit"), { description = "Fenster: Teilung drehen" })
-    bind("ALT + Tab", hl.dsp.window.cycle_next({ next = true }), { description = "Fenster: Naechstes Fenster" })
+    if PLATFORM == "windows" then
+        -- Alt halten + Tab: Fensterauswahl mit Vorschau, Loslassen wechselt (waffle/altTab)
+        bind("ALT + Tab", global("altTabNext"), { repeating = true, description = "Fenster: Naechstes Fenster" })
+        bind("ALT + SHIFT + Tab", global("altTabPrevious"), { repeating = true })
+        bind("ALT_L", global("altTabCommit"), { ignore_mods = true, transparent = true, non_consuming = true, release = true })
+    else
+        bind("ALT + Tab", hl.dsp.window.cycle_next({ next = true }), { description = "Fenster: Naechstes Fenster" })
+    end
     bind("ALT + F4", hl.dsp.window.close())
 end)
 

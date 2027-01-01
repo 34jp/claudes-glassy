@@ -351,8 +351,8 @@ ApplicationWindow {
                     visible: root.page === "personalization"
                     icon: "desktop"; title: Translation.tr("Look")
                     subtitle: "Linux, Windows, Mac"
-                    Btn { text: "Linux"; onClicked: root.run("glassy --platform linux && glassy --reload") }
-                    Btn { text: "Mac"; onClicked: root.run("glassy --platform mac && glassy --reload") }
+                    Btn { text: "Linux"; onClicked: root.run("glassy --platform linux") }
+                    Btn { text: "Mac"; onClicked: root.run("glassy --platform mac") }
                 }
 
                 Card {
